@@ -14,8 +14,13 @@ export default function AdminPasswordForm({ required, onChanged, onExpired }) {
       setMessage("As novas senhas não coincidem.");
       return;
     }
-    if (new TextEncoder().encode(newPassword).length > 72) {
-      setMessage("A nova senha deve ter no máximo 72 bytes.");
+    const encoder = new TextEncoder();
+    if (encoder.encode(newPassword).length > 72) {
+      setMessage("A nova senha é longa demais. Use menos caracteres, especialmente emojis ou letras acentuadas.");
+      return;
+    }
+    if (!newPassword.trim()) {
+      setMessage("A nova senha não pode conter apenas espaços.");
       return;
     }
     form.reset();
@@ -39,9 +44,9 @@ export default function AdminPasswordForm({ required, onChanged, onExpired }) {
     {required && <p>Para acessar o painel, substitua sua senha temporária.</p>}
     <form className="admin-password-form" onSubmit={submit}>
       <label>{required ? "Senha temporária" : "Senha atual"}<input name="currentPassword" type="password" autoComplete="current-password" required /></label>
-      <label>Nova senha<input name="newPassword" type="password" autoComplete="new-password" minLength={12} required /></label>
-      <label>Confirme a nova senha<input name="confirmPassword" type="password" autoComplete="new-password" minLength={12} required /></label>
-      <p>Use pelo menos 12 caracteres e no máximo 72 bytes.</p>
+      <label>Nova senha<input name="newPassword" type="password" autoComplete="new-password" minLength={12} aria-describedby="admin-password-guidance" required /></label>
+      <label>Confirme a nova senha<input name="confirmPassword" type="password" autoComplete="new-password" minLength={12} aria-describedby="admin-password-guidance" required /></label>
+      <p id="admin-password-guidance">Utilize uma senha com pelo menos 12 caracteres. Recomenda-se uma combinação de letras, números e símbolos.</p>
       {message && <p role="alert">{message}</p>}
       <button className="admin-primary" disabled={busy}>{busy ? "Salvando…" : "Salvar nova senha"}</button>
     </form>

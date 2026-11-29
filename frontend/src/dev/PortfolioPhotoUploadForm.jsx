@@ -22,8 +22,8 @@ export default function PortfolioPhotoUploadForm({ initialCategory, disabled, on
     const details = new FormData(event.currentTarget);
     onUpload(selection.file, {
       category: details.get("category"),
-      title: details.get("title"),
-      altText: details.get("altText"),
+      title: details.get("title").trim(),
+      altText: details.get("altText").trim(),
     });
   }
 
@@ -38,7 +38,7 @@ export default function PortfolioPhotoUploadForm({ initialCategory, disabled, on
     <label>Categoria<select name="category" defaultValue={initialCategory} disabled={disabled}>
       {portfolioTypes.map(category => <option key={category} value={category}>{categoryLabels[category]}</option>)}
     </select></label>
-    <PortfolioPhotoTextFields disabled={disabled} />
+    <PortfolioPhotoTextFields disabled={disabled} required />
     <p className="admin-note">Use JPEG, PNG ou WebP. A foto será salva como oculta.</p>
     <div className="admin-actions">
       <button type="submit" className="admin-primary" disabled={disabled || !selection}>Enviar foto como oculta</button>
