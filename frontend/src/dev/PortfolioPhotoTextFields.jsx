@@ -19,7 +19,7 @@ export default function PortfolioPhotoTextFields({ disabled, title, altText, onC
     <div className="admin-photo-field">
       <label>Texto alternativo{required && " (obrigatório)"}<input name="altText" required={required} maxLength={255} disabled={disabled} value={altText}
         aria-describedby={altHelp} onChange={validate} /></label>
-      <small id={altHelp}>Descreva a cena para quem usa leitores de tela. Escreva no idioma que preferir. Para o site multilíngue, o inglês é uma opção.</small>
+      <small id={altHelp}>Descreva brevemente, em inglês, o que aparece na fotografia. Essa descrição é utilizada por leitores de tela.</small>
     </div>
   </>;
 }

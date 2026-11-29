@@ -47,3 +47,9 @@ export function photoErrorMessage(error) {
     default: return unconfirmedSave;
   }
 }
+
+export const adminLinks = [
+  { to: "/admin", label: "Visão geral", icon: "⌂", end: true },
+  { to: "/admin/photos", label: "Fotografias", icon: "▧" },
+  { to: "/admin/password", label: "Alterar senha", icon: "⚿" },
+];

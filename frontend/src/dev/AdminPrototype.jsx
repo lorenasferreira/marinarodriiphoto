@@ -1,9 +1,10 @@
 import { lazy, Suspense, useState } from "react";
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { Link, Route, Routes } from "react-router-dom";
 import { portfolioTypes as categories } from "../pages/Category/portfolioData";
-import { categoryLabels } from "./adminCopy";
+import { adminLinks, categoryLabels } from "./adminCopy";
 import PortfolioPhotoManager from "./PortfolioPhotoManager";
 import usePortfolioPhotos from "./usePortfolioPhotos";
+import AdminNavigation from "./AdminNavigation";
 import AdminPasswordForm from "./AdminPasswordForm";
 import BackToTop from "../components/BackToTop/BackToTop";
 import "./prototype.css";
@@ -12,12 +13,6 @@ const ProjectSamples = import.meta.env.DEV
   ? lazy(() => import("./AdminProjectSamples").then(module => ({ default: module.ProjectSamples }))) : null;
 const ProjectSampleStatistics = import.meta.env.DEV
   ? lazy(() => import("./AdminProjectSamples").then(module => ({ default: module.ProjectSampleStatistics }))) : null;
-
-const adminLinks = [
-  { to: "/admin", label: "Visão geral", icon: "⌂", end: true },
-  { to: "/admin/photos", label: "Fotografias", icon: "▧" },
-  { to: "/admin/password", label: "Alterar senha", icon: "⚿" },
-];
 
 function Overview({ photos, status, changes }) {
   const counts = [
@@ -29,7 +24,6 @@ function Overview({ photos, status, changes }) {
       <div><p className="prototype-eyebrow">Visão geral do estúdio</p><h1>Meu espaço de trabalho</h1></div>
       <Link className="admin-primary" to="/admin/photos">Abrir biblioteca de fotos ↗</Link>
     </div>
-    <p className="admin-introduction">Um espaço para cuidar do meu portfólio, atualizar minhas fotografias e compartilhar minha arte com o mundo.</p>
     <div className="admin-statistics">
       {counts.map(([value, label, note]) => <article key={label}>
         <strong>{value}</strong><h2>{label}</h2><p>{note}</p>
@@ -66,25 +60,8 @@ export default function AdminPrototype({ session, onLogout, signingOut, sessionM
   };
 
   return <div className={`admin-shell admin-workspace${sidebarCollapsed ? " is-sidebar-collapsed" : ""}`}>
-    <aside className="admin-sidebar">
-      <Link className="admin-brand" to="/admin" aria-label="Marina Rodrigues · Painel do estúdio">
-        <img src="/assets/images/ui/logo-black.png" alt="" />
-        <span>Marina Rodrigues<small>Painel do estúdio</small></span>
-      </Link>
-      <button className="admin-sidebar-toggle" type="button" aria-controls="admin-navigation"
-        aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed(value => !value)}>
-        <span aria-hidden="true">{sidebarCollapsed ? "»" : "«"}</span>
-        <span className="admin-toggle-label">{sidebarCollapsed ? "Expandir menu" : "Recolher menu"}</span>
-      </button>
-      <nav id="admin-navigation" aria-label="Administração">
-        {[...adminLinks, ...(import.meta.env.DEV
-          ? [{ to: "/admin/projects", label: "Projetos pessoais · Prévia", icon: "◇" }] : [])].map(({ to, label, icon, end }) =>
-          <NavLink key={to} to={to} end={end}>
-            <span className="admin-nav-icon" aria-hidden="true">{icon}</span>
-            <span className="admin-nav-label">{label}</span>
-          </NavLink>)}
-      </nav>
-    </aside>
+    <AdminNavigation collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(value => !value)}
+      session={session} onLogout={onLogout} signingOut={signingOut} />
     <main className="admin-main">
       <div className="admin-session-bar">
         <span>{session.email}</span>
