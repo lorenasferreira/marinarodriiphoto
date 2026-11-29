@@ -86,7 +86,7 @@ body:has(.admin-workspace) { overflow-x: clip; }
 .admin-hidden-photos h2 { margin-bottom: 12px; }
 .admin-shell .admin-photo-status { display: flex; align-items: center; gap: 5px; font-size: 11px; }
 .admin-photo-status svg { width: 17px; height: 17px; flex: none; }
-.admin-photo.is-hidden-photo img { filter: saturate(.25); opacity: .65; }
+.admin-photo.is-hidden-photo img { filter: saturate(.85); }
 .admin-mobile-controls { display: none; }
 
 @media (max-width: 1150px) {
