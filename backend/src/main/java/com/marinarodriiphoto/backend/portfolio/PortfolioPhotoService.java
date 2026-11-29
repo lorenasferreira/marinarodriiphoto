@@ -42,6 +42,10 @@ class PortfolioPhotoService {
         List<PortfolioPhoto> all = repository.lockAllInIdOrder();
         PortfolioPhoto photo = all.stream().filter(row -> row.id == id).findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Portfolio photograph not found."));
+        // New uploads start with both fields. Keep that invariant without requiring legacy backfills.
+        if (photo.cloudinaryPublicId != null && hasText(photo.title) && hasText(photo.altText)) {
+            requireMetadata(titleChange.orElse(photo.title), altText);
+        }
         List<PortfolioPhoto> destination = inCategory(all, category);
         destination.remove(photo);
         if (displayOrder < 0 || displayOrder > destination.size()) {
@@ -96,6 +100,20 @@ class PortfolioPhotoService {
         if (category == null || !CATEGORIES.contains(category)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown Portfolio category.");
         }
+    }
+
+    static void requireMetadata(String title, String altText) {
+        if (!hasText(title)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Photo title is required.");
+        }
+        if (!hasText(altText)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Alt text is required.");
+        }
+    }
+
+    private static boolean hasText(String text) {
+        return text != null && text.codePoints().anyMatch(c ->
+                !Character.isWhitespace(c) && !Character.isSpaceChar(c) && c != 0xFEFF);
     }
 
     static String normalizeTitle(String title) {

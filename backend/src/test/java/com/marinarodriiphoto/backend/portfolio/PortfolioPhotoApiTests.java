@@ -255,6 +255,33 @@ class PortfolioPhotoApiTests {
     }
 
     @Test
+    void rejectsMissingOrWhitespaceUploadMetadataBeforeCallingCloudinary() throws Exception {
+        var file = new MockMultipartFile("file", "test.png", "image/png", png());
+        mvc.perform(multipart(PHOTOS).file(file).param("category", "portraits").param("altText", "Retrato"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").value("Photo title is required."));
+        mvc.perform(multipart(PHOTOS).file(file).param("category", "portraits").param("title", "Retrato")
+                        .param("altText", " \u00a0 "))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").value("Alt text is required."));
+        assertEquals(0, cloudinaryCalls);
+        assertEquals(3, rows.size());
+    }
+
+    @Test
+    void cannotClearRequiredMetadataWhenPublishingAnUpload() throws Exception {
+        upload("test.png", png()).andExpect(status().isCreated());
+        long id = rows.getLast().id;
+        jsonPut(PHOTOS + "/" + id, """
+                {"category":"publicity","title":"Retrato","altText":"  ","published":true,"displayOrder":2}
+                """).andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").value("Alt text is required."));
+        jsonPut(PHOTOS + "/" + id, """
+                {"category":"publicity","title":null,"altText":"Retrato ao ar livre","published":true,"displayOrder":2}
+                """).andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").value("Photo title is required."));
+        jsonPut(PHOTOS + "/" + id, """
+                {"category":"publicity","title":"Retrato","altText":"Retrato ao ar livre","published":true,"displayOrder":2}
+                """).andExpect(status().isOk()).andExpect(jsonPath("$.published").value(true));
+    }
+
+    @Test
     void rejectsEmptyUnsupportedOversizedAndCorruptedFilesBeforeUploading() throws Exception {
         upload("test.png", new byte[0]).andExpect(status().isBadRequest());
         upload("test.png", new byte[]{1, 2, 3}).andExpect(status().isUnsupportedMediaType());
@@ -310,7 +337,7 @@ class PortfolioPhotoApiTests {
     private ResultActions upload(String name, byte[] data) throws Exception {
         // The client-supplied content type is deliberately untrusted.
         return mvc.perform(multipart(PHOTOS).file(new MockMultipartFile("file", name, "application/octet-stream", data))
-                .param("category", "publicity").param("altText", "Studio image"));
+                .param("category", "publicity").param("altText", "Studio image").param("title", "Studio"));
     }
 
     private static byte[] png() throws IOException {

@@ -18,6 +18,7 @@ function PhotoEditor({ photo, photos, disabled, onSave, onMove }) {
     return () => dialog.close();
   }, [preview]);
 
+  const metadataRequired = Boolean(photo.cloudinaryPublicId && photo.title?.trim() && photo.altText?.trim());
   const earlier = movePhotoIds(photos, photo, -1);
   const later = movePhotoIds(photos, photo, 1);
   const edited = draft.category !== photo.category || draft.title !== (photo.title ?? "")
@@ -38,7 +39,7 @@ function PhotoEditor({ photo, photos, disabled, onSave, onMove }) {
       <label>Categoria<select disabled={disabled} value={draft.category} onChange={event => setField("category", event.target.value)}>
         {portfolioTypes.map(category => <option key={category} value={category}>{categoryLabels[category]}</option>)}
       </select></label>
-      <PortfolioPhotoTextFields disabled={disabled} title={draft.title} altText={draft.altText}
+      <PortfolioPhotoTextFields required={metadataRequired} disabled={disabled} title={draft.title} altText={draft.altText}
         onChange={event => setField(event.target.name, event.target.value)} />
       <label>Visibilidade<select disabled={disabled} value={draft.published ? "published" : "hidden"} onChange={event => setField("published", event.target.value === "published")}>
         <option value="published">Publicada</option><option value="hidden">Oculta</option>
@@ -47,8 +48,8 @@ function PhotoEditor({ photo, photos, disabled, onSave, onMove }) {
     </form>
     <div className="admin-actions">
       <button type="button" onClick={() => setPreview(true)}>Visualizar foto</button>
-      <button type="button" disabled={disabled || edited || !earlier} onClick={() => onMove(earlier)}>Mover para cima</button>
-      <button type="button" disabled={disabled || edited || !later} onClick={() => onMove(later)}>Mover para baixo</button>
+      <button type="button" disabled={disabled || edited || !earlier} onClick={() => onMove(earlier)}><span aria-hidden="true">←</span> Mover para antes</button>
+      <button type="button" disabled={disabled || edited || !later} onClick={() => onMove(later)}>Mover para depois <span aria-hidden="true">→</span></button>
     </div>
     {edited && <p className="admin-note">Salve os detalhes da foto antes de mudar a ordem.</p>}
     {preview && <dialog ref={dialogRef} className="admin-image-dialog" aria-label="Visualização da foto"
@@ -69,6 +70,7 @@ export default function PortfolioPhotoManager({ library, record }) {
   const [selected, setSelected] = useState(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const editorRef = useRef(null);
   const photo = photos.find(item => item.id === selected);
   const shown = photos.filter(item => (category === "all" || item.category === category)
     && `${item.title ?? ""} ${item.originalFilename} ${item.id}`.toLowerCase().includes(query.trim().toLowerCase()));
@@ -130,13 +132,17 @@ export default function PortfolioPhotoManager({ library, record }) {
       <div className="admin-photo-grid">
         {shown.map(item => <button type="button" key={item.id} disabled={saving} aria-pressed={selected === item.id}
           className={`admin-photo ${selected === item.id ? "is-selected" : ""} ${item.published ? "" : "is-hidden-photo"}`}
-          onClick={() => setSelected(item.id)}>
+          onClick={event => {
+            setSelected(item.id);
+            const stacked = window.matchMedia("(max-width: 960px)").matches;
+            if (stacked || event.detail === 0) editorRef.current?.focus({ preventScroll: !stacked });
+          }}>
           <img src={item.thumbnailUrl} alt={item.altText || ""} loading="lazy" width={item.width} height={item.height} />
           <span>{item.title || item.originalFilename}</span>{!item.published && <small>Oculta</small>}
         </button>)}
         {!shown.length && <p>Nenhuma foto corresponde à busca.</p>}
       </div>
-      <aside className="admin-metadata" aria-label="Detalhes da foto">
+      <aside ref={editorRef} className="admin-metadata" tabIndex={0} aria-label="Detalhes da foto">
         {photo
           ? <PhotoEditor key={`${photo.id}:${revision}`} photo={photo} photos={photos} disabled={saving || status !== "ready"} onSave={saveDetails} onMove={saveOrder} />
           : <p>Selecione uma foto para ver ou editar os detalhes.</p>}
