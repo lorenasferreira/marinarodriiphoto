@@ -28,8 +28,7 @@ function App() {
   const location = useLocation();
   const { t, i18n } = useTranslation();
   const isAdmin = adminEnabled && /^\/admin(?:\/|$)/.test(location.pathname);
-  const isArtisticReview = (artisticReview && /^\/personal-projects(?:\/[^/]+)?\/?$/.test(location.pathname)) ||
-    (import.meta.env.DEV && /^\/dev\/personal-projects(?:\/[^/]+)?\/?$/.test(location.pathname));
+  const isArtisticReview = artisticReview && /^\/dev\/personal-projects(?:\/[^/]+)?\/?$/.test(location.pathname);
 
   useEffect(() => {
     document.documentElement.lang = isAdmin ? "pt-BR" : i18n.resolvedLanguage || i18n.language;
@@ -40,18 +39,20 @@ function App() {
       "/contact": t("contact.meta.title"),
       "/packages": `${t("gallery.title")} — Marina Rodrigues`,
     };
-    const project = publishedProjects().find(item => location.pathname === `/personal-projects/${item.slug}`);
-    const projectRoute = location.pathname.startsWith("/personal-projects/");
-    const known = Boolean(titles[location.pathname]) || location.pathname.startsWith("/portfolio") || location.pathname === "/personal-projects" || Boolean(project);
+    const artisticPath = location.pathname.replace(/\/+$/, "");
+    const project = publishedProjects().find(item => artisticPath === `/personal-projects/${item.slug}`);
+    const projectRoute = artisticPath.startsWith("/personal-projects/");
+    const projectIndex = artisticPath === "/personal-projects";
+    const known = Boolean(titles[location.pathname]) || location.pathname.startsWith("/portfolio") || projectIndex || Boolean(project);
     document.title = project ? `${projectContent(project, i18n.resolvedLanguage).title} — Marina Rodrigues` :
-      titles[location.pathname] || `${t(location.pathname === "/personal-projects" ? "nav.personalProjects" : projectRoute ? "projects.unavailable" : location.pathname.startsWith("/portfolio") ? "gallery.title" : "ui.notFound")} — Marina Rodrigues`;
+      titles[location.pathname] || `${t(projectIndex ? "nav.personalProjects" : projectRoute ? "projects.unavailable" : location.pathname.startsWith("/portfolio") ? "gallery.title" : "ui.notFound")} — Marina Rodrigues`;
     const robots = document.createElement("meta");
     robots.name = "robots";
     robots.content = (projectRoute && !project) || !known ? "noindex, nofollow" : "index, follow";
     document.head.appendChild(robots);
     const description = document.querySelector('meta[name="description"]');
     const defaultDescription = description?.content;
-    if (description && (project || location.pathname === "/personal-projects")) {
+    if (description && (project || projectIndex)) {
       description.content = project ? projectContent(project, i18n.resolvedLanguage).description?.split("\n\n")[0] || defaultDescription : t("projects.intro");
     }
     if (isAdmin) {
@@ -75,14 +76,10 @@ function App() {
         <Route path="/packages" element={<Navigate to="/portfolio" replace />} />
         <Route path="/portfolio" element={<Portfolio />} />
         <Route path="/portfolio/:type" element={<Portfolio />} />
-        {artisticReview
-          ? <Route path="/personal-projects/:slug?" element={<Suspense><ProjectPreview /></Suspense>} />
-          : <>
-            <Route path="/personal-projects" element={<PersonalProjects />} />
-            <Route path="/personal-projects/:slug" element={<PersonalProject />} />
-          </>}
+        <Route path="/personal-projects" element={<PersonalProjects />} />
+        <Route path="/personal-projects/:slug" element={<PersonalProject />} />
         {adminEnabled && <Route path="/admin/*" element={<Suspense fallback={<main className="projects-page">Carregando o painel…</main>}><AdminGate /></Suspense>} />}
-        {import.meta.env.DEV && <Route path="/dev/personal-projects/:slug?" element={<Suspense><ProjectPreview basePath="/dev/personal-projects" /></Suspense>} />}
+        {artisticReview && <Route path="/dev/personal-projects/:slug?" element={<Suspense><ProjectPreview /></Suspense>} />}
         <Route path="*" element={<NotFound />} />
       </Routes>
 

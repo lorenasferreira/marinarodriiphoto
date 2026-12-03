@@ -1,27 +1,37 @@
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
-import { isPublishable, projectContent, projectSections, publishedProjects } from "../src/data/personalProjects.js";
+import { isPublishable, personalProjects, projectContent, projectSections, publishedProjects } from "../src/data/personalProjects.js";
 
 const drafts = JSON.parse(readFileSync(new URL("../../docs/content/personal-project-drafts.json", import.meta.url)));
 const languages = ["pt", "en", "es", "ca"];
 
-test("the review catalogue follows the requested section and project order", () => {
-  assert.equal(drafts.filter(project => !project.section).length, 6);
-  assert.deepEqual(projectSections(drafts).map(({ id, entries }) => [id, entries.map(project => project.slug)]), [
+const projects = publishedProjects();
+
+test("the public catalogue follows the approved section and project order", () => {
+  assert.equal(projects.filter(project => !project.section).length, 6);
+  assert.deepEqual(projectSections(projects).map(({ id, entries }) => [id, entries.map(project => project.slug)]), [
     ["magazines", ["vogue", "vrse", "selin"]],
     ["personal", ["rosalia", "whats-your-story", "ticiani", "danilo-pride-2026", "pure-colours", "melanina"]],
     ["honorableMention", ["mudar"]],
     ["exhibitions", ["palau", "monad"]],
   ]);
-  assert.equal(new Set(drafts.map(project => project.slug)).size, drafts.length);
-  assert.deepEqual(publishedProjects(drafts), []);
-  assert.ok(drafts.every(project => project.status === "draft" && !project.releaseAuthorized));
-  assert.ok(isPublishable({ ...drafts[0], status: "published", releaseAuthorized: true }));
+  assert.equal(new Set(projects.map(project => project.slug)).size, personalProjects.length);
+  assert.ok(personalProjects.every(isPublishable));
 });
 
-test("every draft has localized copy, localized image text and existing responsive media", () => {
-  for (const project of drafts) {
+test("publishing requires both explicit approval and published status", () => {
+  assert.ok(drafts.every(project => project.status === "draft" && !project.releaseAuthorized));
+  const approved = projects[0];
+  assert.deepEqual(publishedProjects([
+    ...drafts,
+    { ...approved, status: "draft" },
+    { ...approved, releaseAuthorized: false },
+  ]), []);
+});
+
+test("every public project has localized copy, localized image text and existing responsive media", () => {
+  for (const project of projects) {
     for (const language of languages) {
       const content = projectContent(project, language);
       assert.ok(content.title && content.description, `${project.slug} (${language})`);
@@ -40,13 +50,14 @@ test("every draft has localized copy, localized image text and existing responsi
     for (const video of project.videos ?? []) {
       assertMedia(video.src);
       assertMedia(video.poster);
+      for (const caption of video.captions ?? []) assertMedia(caption.src);
       if (video.group) assert.ok(project.imageGroups?.some(group => group.titleKey === video.group), video.src);
     }
   }
 });
 
 test("Rosalía pairs both films with their translated act headings", () => {
-  const project = drafts.find(project => project.slug === "rosalia");
+  const project = projects.find(project => project.slug === "rosalia");
   assert.deepEqual(project.videos.map(video => video.group), [
     "projects.rosalia.actOne", "projects.rosalia.actTwo",
   ]);
@@ -57,6 +68,6 @@ test("Rosalía pairs both films with their translated act headings", () => {
 });
 
 function assertMedia(path) {
-  assert.ok(path.startsWith("/assets/artistic/"));
+  assert.ok(path.startsWith("/assets/artistic-release/"));
   assert.ok(statSync(new URL(`../public${path}`, import.meta.url)).size > 0, path);
 }

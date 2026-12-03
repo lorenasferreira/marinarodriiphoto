@@ -21,7 +21,7 @@ The website gives clients a direct path from browsing Marina’s photography to 
 | Area | Status |
 | --- | --- |
 | Public website | The commercial Portfolio, About and contact experience are available on the live site. The Portfolio supports gallery filters and a keyboard-operable image viewer. |
-| Artistic Projects | Six artistic projects and three accompanying films are available for local and branch preview review. Melanina is presented as a photography gallery. Editorial entries include PhotoVogue, Vrse and SELiN Magazine. See the [artistic release guide](docs/ARTISTIC_RELEASE.md#video-posters) for video poster settings. |
+| Artistic Projects | The public catalogue includes six personal projects and five films, alongside editorial publications, awards and exhibitions. Melanina is presented as a photography gallery. Editorial entries include PhotoVogue, Vrse and SELiN Magazine. See the [artistic release guide](docs/ARTISTIC_RELEASE.md#video-posters) for video poster settings. |
 | Languages and accessibility | Portuguese, English, Spanish and Catalan through i18next. Responsive images, localized alternative text, keyboard gallery controls and native video controls support the artistic section. |
 | Studio admin | Portfolio administration, production API integration and the hosted Portfolio importer are documented in the [production admin guide](docs/PRODUCTION_ADMIN.md) and [hosted Portfolio importer runbook](docs/PORTFOLIO_PRODUCTION_IMPORT.md). |
 
@@ -60,7 +60,7 @@ npm ci
 npm run dev
 ```
 
-Open [Artistic Projects locally](http://127.0.0.1:5173/personal-projects) during development. The catalogue and media also appear on the designated Vercel branch preview. Production builds exclude unpublished records and media. The frontend previews run without starting the backend.
+Open [Artistic Projects locally](http://127.0.0.1:5173/personal-projects) to browse the public catalogue. Future drafts can be reviewed at `/dev/personal-projects` in development and on the designated Vercel branch preview. Production builds exclude unpublished records and media. The frontend previews run without starting the backend.
 
 To work on the API, use Java 21 and a local MySQL development database. From `backend/`, configure the documented variables and run `./mvnw spring-boot:run`. Vite proxies the local API requests to port 8080. See the [Portfolio upload guide](docs/PORTFOLIO_UPLOAD.md) for the local database and migration procedure.
 

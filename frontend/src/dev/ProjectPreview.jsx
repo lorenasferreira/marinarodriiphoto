@@ -10,9 +10,10 @@ import {
 } from "../pages/PersonalProjects/PersonalProjects";
 
 const sections = projectSections(drafts);
-const projects = sections.find(section => section.id === "personal").entries;
+const projects = sections.find(section => section.id === "personal")?.entries ?? [];
 
-export default function ProjectPreview({ basePath = "/personal-projects" }) {
+export default function ProjectPreview() {
+  const basePath = "/dev/personal-projects";
   const { slug } = useParams();
   const { hash } = useLocation();
   const { t, i18n } = useTranslation();
