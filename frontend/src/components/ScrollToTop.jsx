@@ -36,7 +36,7 @@ export default function ScrollToTop() {
       }
       top -= parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
       window.scrollTo({ left: 0, top, behavior: "instant" });
-    } else {
+    } else if (navigationType !== "REPLACE" || !location.state?.keepScrollPosition) {
       window.scrollTo({ left: 0, top: 0, behavior: "instant" });
     }
 

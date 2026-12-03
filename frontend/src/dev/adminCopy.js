@@ -12,6 +12,8 @@ const validationMessages = new Map([
   ["Photo IDs must be positive integers.", "A seleção contém fotos inválidas. Atualize a lista e tente novamente."],
   ["Display order must be a nonnegative integer.", "Escolha uma posição válida para a foto."],
   ["Published must be a boolean.", "Selecione uma opção de visibilidade."],
+  ["Photo title is required.", "Digite um título para a foto."],
+  ["Alt text is required.", "Digite um texto alternativo para a foto."],
   ["Photo title must have at most 160 characters.", "O título da foto deve ter até 160 caracteres."],
   ["Photo title must be text or null.", "Digite um título em texto ou deixe o campo em branco."],
   ["Alt text must have at most 255 characters.", "O texto alternativo deve ter até 255 caracteres."],
@@ -45,3 +47,9 @@ export function photoErrorMessage(error) {
     default: return unconfirmedSave;
   }
 }
+
+export const adminLinks = [
+  { to: "/admin", label: "Visão geral", icon: "⌂", end: true },
+  { to: "/admin/photos", label: "Fotografias", icon: "▧" },
+  { to: "/admin/password", label: "Alterar senha", icon: "⚿" },
+];

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { publishedProjects, projectContent, projectSections } from "../../data/personalProjects";
 import "./PersonalProjects.css";
@@ -97,7 +97,7 @@ export function ProjectList({ projects, basePath, headingLevel = "h2" }) {
 function EditorialSections({ sections, basePath }) {
   const { t } = useTranslation();
   if (!sections.length) return null;
-  return <div className="project-editorial">{sections.map(({ id, entries }) =>
+  return <div className="project-editorial" id="project-results">{sections.map(({ id, entries }) =>
     <section className="project-editorial-section" key={id} aria-labelledby={id} data-section={id}>
       <h2 id={id}>{t(`projects.editorial.${id}`)}</h2>
       <ProjectList projects={entries} basePath={basePath} headingLevel="h3" />
@@ -110,18 +110,77 @@ export function PersonalProjects() {
 }
 
 export function ProjectsLanding({ sections, basePath }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedSection = sections.find(({ id }) => id === searchParams.get("category"));
+  const visibleSections = selectedSection ? [selectedSection] : sections;
+  const filterRow = useRef(null);
+
+  useLayoutEffect(() => {
+    const row = filterRow.current;
+    const active = row?.querySelector('[aria-pressed="true"]');
+    if (!active) return;
+    const rowBounds = row.getBoundingClientRect();
+    const activeBounds = active.getBoundingClientRect();
+    if (activeBounds.left < rowBounds.left + 5) {
+      row.scrollLeft += activeBounds.left - rowBounds.left - 5;
+    } else if (activeBounds.right > rowBounds.right - 5) {
+      row.scrollLeft += activeBounds.right - rowBounds.right + 5;
+    }
+  }, [selectedSection, i18n.resolvedLanguage]);
+
+  function selectSection(id) {
+    const params = new URLSearchParams(searchParams);
+    if (id) params.set("category", id);
+    else params.delete("category");
+    if (params.toString() !== searchParams.toString()) {
+      setSearchParams(params, { replace: true, state: { keepScrollPosition: true } });
+    }
+  }
+
   return <main id="top" className="projects-page">
     <header className="projects-intro"><h1>{t("nav.personalProjects")}</h1><p>{t("projects.intro")}</p></header>
-    {sections.length > 0 && <nav className="project-section-links" aria-label={t("nav.personalProjects")}>
-      {sections.map(({ id }) => <a className="project-link" key={id} href={`#${id}`}>{t(`projects.editorial.${id}`)}</a>)}
-    </nav>}
+    {sections.length > 0 && <div className="project-filters">
+      <p id="project-filter-label">{t("projects.filters.label")}</p>
+      <div className="project-section-links" ref={filterRow} role="group" aria-labelledby="project-filter-label">
+        <button type="button" aria-controls="project-results" aria-pressed={!selectedSection} onClick={() => selectSection(null)}>
+          {t("projects.filters.all")}
+        </button>
+        {sections.map(({ id }) => <button type="button" key={id} aria-controls="project-results"
+          aria-pressed={selectedSection?.id === id} onClick={() => selectSection(id)}>
+          {t(`projects.editorial.${id}`)}
+        </button>)}
+      </div>
+    </div>}
     {!sections.length && <section className="projects-empty">
       <p>{t("projects.empty")}</p>
       <Link className="project-link" to="/portfolio">{t("projects.portfolio")} <span aria-hidden="true">↗</span></Link>
     </section>}
-    <EditorialSections sections={sections} basePath={basePath} />
+    <EditorialSections sections={visibleSections} basePath={basePath} />
   </main>;
+}
+
+function ProjectVideos({ videos, group }) {
+  const { t } = useTranslation();
+  return videos.map((video, index) => video.group === group && <video
+    className="project-video"
+    key={video.src}
+    src={video.src}
+    poster={video.poster}
+    controls
+    playsInline
+    preload="none"
+    aria-label={group ? t("projects.actVideo", { title: t(group) }) : t("projects.video", { number: index + 1 })}
+  >
+    {video.captions?.map(track => <track key={track.srcLang} kind="captions" {...track} />)}
+  </video>);
+}
+
+function ProjectGroupHeading({ title }) {
+  const separator = title.indexOf(" - ");
+  return <h2>{separator < 0 ? title : <>
+    {title.slice(0, separator)}<span className="project-heading-separator"> - </span>{title.slice(separator + 3)}
+  </>}</h2>;
 }
 
 export function ProjectDetail({ project, basePath = "/personal-projects", previous, next }) {
@@ -151,7 +210,8 @@ export function ProjectDetail({ project, basePath = "/personal-projects", previo
       {content.category && <p>{t(`projects.category.${content.category}`)}</p>}
       {content.subtitle && <p>{content.subtitle}</p>}
     </header>
-    <ProjectCover image={project.coverImage} language={language} sizes="87vw" fetchPriority="high" />
+    <ProjectCover image={project.coverImage} language={language} sizes="87vw" fetchPriority="high"
+      style={project.coverImage && { "--cover-ratio": project.coverImage.width / project.coverImage.height }} />
     {(content.description || content.awardDetails || content.credits?.length > 0 || content.externalLinks?.length > 0) && <div className="project-statement">
       {paragraphs(content.description)}
       {content.awardDetails && <section>
@@ -160,26 +220,17 @@ export function ProjectDetail({ project, basePath = "/personal-projects", previo
       </section>}
       {content.credits?.length > 0 && <section><h2>{t("projects.credits")}</h2>{content.credits.map(credit => <p key={credit}>{credit}</p>)}</section>}
       {content.externalLinks?.length > 0 && <div className="project-external-links">
-        {content.externalLinks.map(({ labelKey, url }) => <a className="project-link" key={url} href={url}>
+        {content.externalLinks.map(({ labelKey, url }) => <a className="project-link" key={url} href={url}
+          target="_blank" rel="noopener noreferrer">
           {t(labelKey)} <span aria-hidden="true">↗</span>
         </a>)}
       </div>}
     </div>}
-    {project.videos?.map((video, index) => <video
-      className="project-video"
-      key={video.src}
-      src={video.src}
-      poster={video.poster}
-      controls
-      playsInline
-      preload="none"
-      aria-label={t("projects.video", { number: index + 1 })}
-    >
-      {video.captions?.map(track => <track key={track.srcLang} kind="captions" {...track} />)}
-    </video>)}
+    <ProjectVideos videos={project.videos ?? []} />
     {groups.map(({ titleKey, ids }) => <div className="project-image-group" key={titleKey || "gallery"}>
-      {titleKey && <h2>{t(titleKey)}</h2>}
-      <div className="project-gallery">{ids.map(id => {
+      {titleKey && <ProjectGroupHeading title={t(titleKey)} />}
+      {titleKey && <ProjectVideos videos={project.videos ?? []} group={titleKey} />}
+      {ids.length > 0 && <div className="project-gallery">{ids.map(id => {
         const index = gallery.findIndex(image => (image.id || image.src) === id);
         const image = gallery[index];
         return <figure key={id} className={image.width > image.height ? "landscape" : "portrait"}>
@@ -190,7 +241,7 @@ export function ProjectDetail({ project, basePath = "/personal-projects", previo
               sizes={image.width > image.height ? "87vw" : "(max-width: 768px) 87vw, 42vw"} />
           </button>
         </figure>;
-      })}</div>
+      })}</div>}
     </div>)}
     <nav className="project-navigation" aria-label={t("nav.personalProjects")}>
       {previous && <Link className="project-link" rel="prev" to={`${basePath}/${previous.slug}`}>← {projectContent(previous, language).title}</Link>}

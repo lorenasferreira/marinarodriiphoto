@@ -23,15 +23,15 @@ The website gives clients a direct path from browsing Marina’s photography to 
 | Public website | The commercial Portfolio, About and contact experience are available on the live site. The Portfolio supports gallery filters and a keyboard-operable image viewer. |
 | Artistic Projects | Six artistic projects and three accompanying films are available for local and branch preview review. Melanina is presented as a photography gallery. Editorial entries include PhotoVogue, Vrse and SELiN Magazine. See the [artistic release guide](docs/ARTISTIC_RELEASE.md#video-posters) for video poster settings. |
 | Languages and accessibility | Portuguese, English, Spanish and Catalan through i18next. Responsive images, localized alternative text, keyboard gallery controls and native video controls support the artistic section. |
-| Studio admin | Portfolio administration and the backend are implemented in the repository. Production admin integration and the hosted Portfolio import are still in progress. The hosted importer code and runbook are on the admin branch. |
+| Studio admin | Portfolio administration, production API integration and the hosted Portfolio importer are documented in the [production admin guide](docs/PRODUCTION_ADMIN.md) and [hosted Portfolio importer runbook](docs/PORTFOLIO_PRODUCTION_IMPORT.md). |
 
 ## Stack and architecture
 
 | Layer | Technology and responsibility |
 | --- | --- |
 | Frontend | React 19, React Router, Vite 8, JavaScript, CSS and i18next. Vercel hosts the public single-page app. |
-| Backend | Java 21, Spring Boot, Spring Security, MySQL and Flyway. Railway is the target for the hosted API and database. |
-| Media | The commercial Portfolio has a bundled image inventory. The development frontend can read Portfolio data from the public API for integration testing. The backend signs Cloudinary uploads and manages photo records. |
+| Backend | Java 21, Spring Boot, Spring Security, MySQL and Flyway. Railway hosts the production API and database. |
+| Media | The commercial Portfolio has a bundled image inventory. The frontend can read Portfolio data from the public API when the integration is enabled. The backend signs Cloudinary uploads and manages photo records. |
 | Admin security | Authenticated, role-restricted API operations use server-side sessions, CSRF protection and secure production cookies. Backend credentials stay in the server environment. |
 
 ## Repository structure
@@ -95,7 +95,7 @@ From `backend/`, run `./mvnw test` when working on the API. Follow the documente
 - [Design system](docs/DESIGN_SYSTEM.md) and [site structure](docs/SITE_STRUCTURE.md)
 - [Frontend implementation notes](docs/FRONTEND_COMPLETION.md)
 - [Admin requirements](docs/ADMIN_REQUIREMENTS.md) and [Portfolio upload and database workflow](docs/PORTFOLIO_UPLOAD.md)
-- [Hosted Portfolio importer runbook on the admin branch](https://github.com/lorenasferreira/marinarodriiphoto/blob/feature/marina-admin/docs/PORTFOLIO_PRODUCTION_IMPORT.md)
+- [Production admin integration](docs/PRODUCTION_ADMIN.md) and [hosted Portfolio importer runbook](docs/PORTFOLIO_PRODUCTION_IMPORT.md)
 
 ## Credits
 

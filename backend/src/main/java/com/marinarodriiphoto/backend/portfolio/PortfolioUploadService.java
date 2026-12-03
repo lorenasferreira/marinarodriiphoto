@@ -28,7 +28,8 @@ class PortfolioUploadService {
     PortfolioPhoto upload(MultipartFile file, String category, String altText, String title) {
         PortfolioPhotoService.requireCategory(category);
         String normalizedTitle = PortfolioPhotoService.normalizeTitle(title);
-        if (altText != null && altText.length() > 255) {
+        PortfolioPhotoService.requireMetadata(normalizedTitle, altText);
+        if (altText.length() > 255) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Alt text must have at most 255 characters.");
         }
         if (!slots.tryAcquire()) {
@@ -57,7 +58,7 @@ class PortfolioUploadService {
         try {
             var photo = new PortfolioPhoto();
             photo.category = category;
-            photo.altText = altText == null || altText.isBlank() ? null : altText;
+            photo.altText = altText.strip();
             photo.title = title;
             photo.published = false;
             photo.originalFilename = image.filename();

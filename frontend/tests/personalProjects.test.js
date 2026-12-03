@@ -30,9 +30,8 @@ test("every draft has localized copy, localized image text and existing responsi
       if (project.slug === "mudar") assert.ok((language === "pt" ? project : project.translations[language]).subtitle);
     }
     const ids = project.galleryImages.map(image => image.id);
-    assert.ok(ids.includes(project.coverImage.id));
     if (project.imageGroups) assert.deepEqual(project.imageGroups.flatMap(group => group.ids), ids);
-    for (const image of project.galleryImages) {
+    for (const image of [project.coverImage, ...project.galleryImages]) {
       assert.ok(image.width > 0 && image.height > 0 && image.smallWidth > 0 && image.alt);
       for (const language of languages.slice(1)) assert.ok(image.translations[language].alt);
       assertMedia(image.src);
@@ -41,7 +40,19 @@ test("every draft has localized copy, localized image text and existing responsi
     for (const video of project.videos ?? []) {
       assertMedia(video.src);
       assertMedia(video.poster);
+      if (video.group) assert.ok(project.imageGroups?.some(group => group.titleKey === video.group), video.src);
     }
+  }
+});
+
+test("Rosalía pairs both films with their translated act headings", () => {
+  const project = drafts.find(project => project.slug === "rosalia");
+  assert.deepEqual(project.videos.map(video => video.group), [
+    "projects.rosalia.actOne", "projects.rosalia.actTwo",
+  ]);
+  for (const language of languages) {
+    const labels = JSON.parse(readFileSync(new URL(`../src/i18n/locales/${language}.json`, import.meta.url)));
+    assert.ok(project.videos.every(video => labels[video.group]));
   }
 });
 

@@ -14,8 +14,8 @@ import Portfolio from "./pages/Portfolio/Portfolio";
 import { PersonalProjects, PersonalProject } from "./pages/PersonalProjects/PersonalProjects";
 import { publishedProjects, projectContent } from "./data/personalProjects";
 
-// The admin remains local. The artistic catalogue is also available on its designated branch preview.
-const AdminGate = import.meta.env.DEV ? lazy(() => import("./dev/AdminGate")) : null;
+const adminEnabled = import.meta.env.DEV || import.meta.env.VITE_ADMIN_ENABLED === "true";
+const AdminGate = adminEnabled ? lazy(() => import("./dev/AdminGate")) : null;
 const artisticReview = import.meta.env.DEV || import.meta.env.ARTISTIC_BRANCH_PREVIEW;
 const ProjectPreview = artisticReview ? lazy(() => import("./dev/ProjectPreview")) : null;
 
@@ -27,7 +27,7 @@ function NotFound() {
 function App() {
   const location = useLocation();
   const { t, i18n } = useTranslation();
-  const isAdmin = import.meta.env.DEV && /^\/admin(?:\/|$)/.test(location.pathname);
+  const isAdmin = adminEnabled && /^\/admin(?:\/|$)/.test(location.pathname);
   const isArtisticReview = (artisticReview && /^\/personal-projects(?:\/[^/]+)?\/?$/.test(location.pathname)) ||
     (import.meta.env.DEV && /^\/dev\/personal-projects(?:\/[^/]+)?\/?$/.test(location.pathname));
 
@@ -81,10 +81,8 @@ function App() {
             <Route path="/personal-projects" element={<PersonalProjects />} />
             <Route path="/personal-projects/:slug" element={<PersonalProject />} />
           </>}
-        {import.meta.env.DEV && <>
-          <Route path="/admin/*" element={<Suspense fallback={<main className="projects-page">Carregando o painel…</main>}><AdminGate /></Suspense>} />
-          <Route path="/dev/personal-projects/:slug?" element={<Suspense><ProjectPreview basePath="/dev/personal-projects" /></Suspense>} />
-        </>}
+        {adminEnabled && <Route path="/admin/*" element={<Suspense fallback={<main className="projects-page">Carregando o painel…</main>}><AdminGate /></Suspense>} />}
+        {import.meta.env.DEV && <Route path="/dev/personal-projects/:slug?" element={<Suspense><ProjectPreview basePath="/dev/personal-projects" /></Suspense>} />}
         <Route path="*" element={<NotFound />} />
       </Routes>
 

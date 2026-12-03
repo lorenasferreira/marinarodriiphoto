@@ -27,6 +27,106 @@
     },
     "galleryImages": [
       {
+        "id": "rosalia-06",
+        "src": "/assets/artistic/rosalia/rosalia-06.jpg",
+        "small": "/assets/artistic/rosalia/rosalia-06-640.jpg",
+        "width": 1200,
+        "height": 1800,
+        "smallWidth": 427,
+        "alt": "Mulher de camisa clara olha para baixo, em preto e branco",
+        "translations": {
+          "en": {
+            "alt": "Woman in a light shirt looking down, in black and white"
+          },
+          "es": {
+            "alt": "Mujer con camisa clara que mira hacia abajo, en blanco y negro"
+          },
+          "ca": {
+            "alt": "Dona amb camisa clara que mira avall, en blanc i negre"
+          }
+        }
+      },
+      {
+        "id": "rosalia-07",
+        "src": "/assets/artistic/rosalia/rosalia-07.jpg",
+        "small": "/assets/artistic/rosalia/rosalia-07-640.jpg",
+        "width": 1200,
+        "height": 1800,
+        "smallWidth": 427,
+        "alt": "Mulher de roupa clara encostada à parede, em preto e branco",
+        "translations": {
+          "en": {
+            "alt": "Woman in light clothing leaning against a wall, in black and white"
+          },
+          "es": {
+            "alt": "Mujer con ropa clara apoyada en una pared, en blanco y negro"
+          },
+          "ca": {
+            "alt": "Dona amb roba clara recolzada a la paret, en blanc i negre"
+          }
+        }
+      },
+      {
+        "id": "rosalia-08",
+        "src": "/assets/artistic/rosalia/rosalia-08.jpg",
+        "small": "/assets/artistic/rosalia/rosalia-08-640.jpg",
+        "width": 1800,
+        "height": 1200,
+        "smallWidth": 640,
+        "alt": "Mulher de camisa branca deitada com os cabelos espalhados, vista de cima",
+        "translations": {
+          "en": {
+            "alt": "Overhead view of a woman lying down in a white shirt, her hair spread out"
+          },
+          "es": {
+            "alt": "Vista cenital de una mujer tumbada con camisa blanca y el pelo extendido"
+          },
+          "ca": {
+            "alt": "Vista zenital d’una dona estirada amb camisa blanca i els cabells estesos"
+          }
+        }
+      },
+      {
+        "id": "rosalia-09",
+        "src": "/assets/artistic/rosalia/rosalia-09.jpg",
+        "small": "/assets/artistic/rosalia/rosalia-09-640.jpg",
+        "width": 1800,
+        "height": 1200,
+        "smallWidth": 640,
+        "alt": "Retrato de perfil de uma mulher deitada com camisa branca",
+        "translations": {
+          "en": {
+            "alt": "Profile portrait of a woman lying down in a white shirt"
+          },
+          "es": {
+            "alt": "Retrato de perfil de una mujer tumbada con camisa blanca"
+          },
+          "ca": {
+            "alt": "Retrat de perfil d’una dona estirada amb camisa blanca"
+          }
+        }
+      },
+      {
+        "id": "rosalia-10",
+        "src": "/assets/artistic/rosalia/rosalia-10.jpg",
+        "small": "/assets/artistic/rosalia/rosalia-10-640.jpg",
+        "width": 1200,
+        "height": 1800,
+        "smallWidth": 427,
+        "alt": "Mulher de roupa clara sentada junto à janela",
+        "translations": {
+          "en": {
+            "alt": "Woman in light clothing sitting by a window"
+          },
+          "es": {
+            "alt": "Mujer con ropa clara sentada junto a una ventana"
+          },
+          "ca": {
+            "alt": "Dona amb roba clara asseguda al costat d’una finestra"
+          }
+        }
+      },
+      {
         "id": "rosalia-02",
         "src": "/assets/artistic/rosalia/rosalia-02.jpg",
         "small": "/assets/artistic/rosalia/rosalia-02-640.jpg",
@@ -127,7 +227,18 @@
         }
       }
     ],
-    "videos": [],
+    "videos": [
+      {
+        "src": "/assets/artistic/rosalia/rosalia-act-1.mp4",
+        "poster": "/assets/artistic/rosalia/rosalia-act-1-poster.jpg",
+        "group": "projects.rosalia.actOne"
+      },
+      {
+        "src": "/assets/artistic/rosalia/rosalia-act-2.mp4",
+        "poster": "/assets/artistic/rosalia/rosalia-act-2-poster.jpg",
+        "group": "projects.rosalia.actTwo"
+      }
+    ],
     "status": "draft",
     "releaseAuthorized": false,
     "displayOrder": 1,
@@ -146,6 +257,16 @@
       {
         "titleKey": "projects.rosalia.actOne",
         "ids": [
+          "rosalia-06",
+          "rosalia-07",
+          "rosalia-08",
+          "rosalia-09",
+          "rosalia-10"
+        ]
+      },
+      {
+        "titleKey": "projects.rosalia.actTwo",
+        "ids": [
           "rosalia-02",
           "rosalia-05",
           "rosalia-01",
@@ -162,22 +283,22 @@
     "category": "photography",
     "description": "O documentário Melanina: Mirrors of the Soul apresenta as histórias de nove mulheres negras, que partilham as suas vivências, experiências e desafios ao longo da vida.\n\nOs seus testemunhos mostram diferentes realidades de ser mulher e negra na sociedade e abordam identidade, autoestima, beleza, racismo, discriminação e aceitação pessoal.\n\nAs histórias revelam como estas mulheres enfrentaram preconceitos, julgamentos e dificuldades por causa da cor da pele e da sua origem. Mostram também a importância de reconhecer a própria identidade, valorizar as raízes e sentir orgulho da sua ancestralidade.\n\nO filme dá espaço às emoções, às memórias e às experiências pessoais de cada mulher. Apesar da experiência partilhada de serem mulheres negras, cada uma tem uma história única.",
     "coverImage": {
-      "id": "melanina-04",
-      "src": "/assets/artistic/melanina/melanina-04.jpg",
-      "small": "/assets/artistic/melanina/melanina-04-640.jpg",
+      "id": "melanina-cover",
+      "src": "/assets/artistic/melanina/melanina-cover.jpg",
+      "small": "/assets/artistic/melanina/melanina-cover-640.jpg",
       "width": 1800,
-      "height": 1014,
+      "height": 1216,
       "smallWidth": 640,
-      "alt": "Mulher com cabelo cacheado enquadra o rosto com as mãos",
+      "alt": "Retrato de grupo das nove participantes de Melanina",
       "translations": {
         "en": {
-          "alt": "Woman with curly hair framing her face with her hands"
+          "alt": "Group portrait of the nine Melanina participants"
         },
         "es": {
-          "alt": "Mujer de pelo rizado que enmarca su cara con las manos"
+          "alt": "Retrato de grupo de las nueve participantes de Melanina"
         },
         "ca": {
-          "alt": "Dona de cabells arrissats que emmarca el rostre amb les mans"
+          "alt": "Retrat de grup de les nou participants de Melanina"
         }
       }
     },
@@ -894,7 +1015,7 @@
     "videos": [
       {
         "src": "/assets/artistic/whats-your-story/whats-your-story-film.m4v",
-        "poster": "/assets/artistic/whats-your-story/whats-your-story-03.jpg"
+        "poster": "/assets/artistic/whats-your-story/whats-your-story-poster.jpg"
       }
     ],
     "status": "draft",
@@ -1103,7 +1224,7 @@
     "videos": [
       {
         "src": "/assets/artistic/ticiani/ticiani-film.m4v",
-        "poster": "/assets/artistic/ticiani/ticiani-06.jpg"
+        "poster": "/assets/artistic/ticiani/ticiani-poster.jpg"
       }
     ],
     "status": "draft",
@@ -1272,7 +1393,7 @@
     "videos": [
       {
         "src": "/assets/artistic/danilo/danilo-film.m4v",
-        "poster": "/assets/artistic/danilo/danilo-04.jpg"
+        "poster": "/assets/artistic/danilo/danilo-poster.jpg"
       }
     ],
     "status": "draft",
@@ -2090,19 +2211,19 @@
     "displayOrder": 1,
     "status": "draft",
     "releaseAuthorized": false,
-    "description": "Participei da exposição coletiva do Palau Sessions, no histórico Palau Dalmases, em Barcelona. O evento reuniu artistas de diferentes linguagens e conectou arte contemporânea, música, performances ao vivo e expressão visual.\n\nTransformado em galeria, o espaço aproximou artistas e público e valorizou a produção artística independente. Foi uma oportunidade de apresentar meu trabalho autoral em um contexto internacional e integrar uma comunidade criativa em Barcelona.",
+    "description": "Participei de três edições da exposição coletiva Palau Sessions, no histórico Palau Dalmases, em Barcelona. As exposições reuniram artistas de diferentes linguagens e conectaram arte contemporânea, música, performances ao vivo e expressão visual.\n\nTransformado em galeria, o espaço aproximou artistas e público e valorizou a produção artística independente. Foi uma oportunidade de apresentar meu trabalho autoral em um contexto internacional e integrar uma comunidade criativa em Barcelona.",
     "translations": {
       "en": {
-        "description": "I took part in the Palau Sessions group exhibition at the historic Palau Dalmases in Barcelona. It brought together artists from different disciplines and connected contemporary art, music, live performance and visual expression.\n\nThe venue became a gallery, bringing artists and audiences together and supporting independent artistic work. It was an opportunity to present my personal work in an international context and join a creative community in Barcelona.",
-        "subtitle": "Contemporary art group exhibition at Palau Dalmases in Barcelona"
+        "description": "I took part in three editions of the Palau Sessions group exhibition at the historic Palau Dalmases in Barcelona. The exhibitions brought together artists from different disciplines and connected contemporary art, music, live performance and visual expression.\n\nThe venue became a gallery, bringing artists and audiences together and supporting independent artistic work. It was an opportunity to present my personal work in an international context and join a creative community in Barcelona.",
+        "subtitle": "Three editions of the contemporary art group exhibition at Palau Dalmases in Barcelona"
       },
       "es": {
-        "description": "Participé en la exposición colectiva de Palau Sessions en el histórico Palau Dalmases, en Barcelona. El evento reunió a artistas de distintas disciplinas y conectó arte contemporáneo, música, actuaciones en directo y expresión visual.\n\nConvertido en galería, el espacio acercó a artistas y público y dio visibilidad a la creación independiente. Fue una oportunidad de presentar mi obra de autor en un contexto internacional e integrarme en una comunidad creativa en Barcelona.",
-        "subtitle": "Exposición colectiva de arte contemporáneo en el Palau Dalmases de Barcelona"
+        "description": "Participé en tres ediciones de la exposición colectiva Palau Sessions en el histórico Palau Dalmases, en Barcelona. Las exposiciones reunieron a artistas de distintas disciplinas y conectaron arte contemporáneo, música, actuaciones en directo y expresión visual.\n\nConvertido en galería, el espacio acercó a artistas y público y dio visibilidad a la creación independiente. Fue una oportunidad de presentar mi obra de autor en un contexto internacional e integrarme en una comunidad creativa en Barcelona.",
+        "subtitle": "Tres ediciones de la exposición colectiva de arte contemporáneo en el Palau Dalmases de Barcelona"
       },
       "ca": {
-        "description": "Vaig participar en l’exposició col·lectiva de Palau Sessions a l’històric Palau Dalmases, a Barcelona. L’esdeveniment va reunir artistes de disciplines diverses i va enllaçar art contemporani, música, actuacions en directe i expressió visual.\n\nConvertit en galeria, l’espai va apropar artistes i públic i va donar visibilitat a la creació independent. Va ser una oportunitat per presentar la meva obra d’autora en un context internacional i formar part d’una comunitat creativa a Barcelona.",
-        "subtitle": "Exposició col·lectiva d’art contemporani al Palau Dalmases de Barcelona"
+        "description": "Vaig participar en tres edicions de l’exposició col·lectiva Palau Sessions a l’històric Palau Dalmases, a Barcelona. Les exposicions van reunir artistes de disciplines diverses i van enllaçar art contemporani, música, actuacions en directe i expressió visual.\n\nConvertit en galeria, l’espai va apropar artistes i públic i va donar visibilitat a la creació independent. Va ser una oportunitat per presentar la meva obra d’autora en un context internacional i formar part d’una comunitat creativa a Barcelona.",
+        "subtitle": "Tres edicions de l’exposició col·lectiva d’art contemporani al Palau Dalmases de Barcelona"
       }
     },
     "coverImage": {
@@ -2287,7 +2408,32 @@
         }
       }
     ],
-    "subtitle": "Exposição coletiva de arte contemporânea no Palau Dalmases, em Barcelona"
+    "subtitle": "Três edições da exposição coletiva de arte contemporânea no Palau Dalmases, em Barcelona",
+    "imageGroups": [
+      {
+        "titleKey": "projects.palau.firstEdition",
+        "ids": [
+          "palau-02",
+          "palau-03",
+          "palau-04"
+        ]
+      },
+      {
+        "titleKey": "projects.palau.secondEdition",
+        "ids": [
+          "palau-05",
+          "palau-06"
+        ]
+      },
+      {
+        "titleKey": "projects.palau.thirdEdition",
+        "ids": [
+          "palau-07",
+          "palau-08",
+          "palau-09"
+        ]
+      }
+    ]
   },
   {
     "id": "editorial-monad",
