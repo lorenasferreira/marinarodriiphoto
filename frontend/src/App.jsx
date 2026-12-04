@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
 
 import Header from "./components/Header/Header";
-import BackToTop from "./components/BackToTop/BackToTop";
+import { ScrollArrow } from "./components/BackToTop/BackToTop";
 import Footer from "./components/Footer/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -83,7 +83,7 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
 
-      {!isAdmin && <><BackToTop /><Footer /></>}
+      {!isAdmin && <><ScrollArrow /><Footer /></>}
     </>
   );
 }

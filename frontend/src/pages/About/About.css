@@ -51,7 +51,7 @@
 .about-review-card { max-width: 900px; margin: 48px auto 0; padding: 40px clamp(24px, 8vw, 120px); background: #faf8f4; color: #252420; box-shadow: 0 20px 50px #0003; }
 .about-review-mark { font: 72px/1 var(--font-display); }
 .about-review-source { margin-top: 42px; font-size: 9px; text-transform: uppercase; letter-spacing: .2em; color: #817c73; }
-.about-button { display: inline-flex; align-items: center; justify-content: center; gap: 22px; border: 1px solid #b5afa5; padding: 14px 28px; min-height: 44px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; margin-top: 18px; }
+.about-button { border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; gap: 22px; border: 1px solid #b5afa5; padding: 14px 28px; min-height: 44px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; margin-top: 18px; }
 .about-page a:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 6px; }
 .about-page .about-invitation { background: #080808; color: #f5f2ec; text-align: center; padding-top: 100px; padding-bottom: 120px; }
 .about-invitation h2 { font-size: clamp(46px, 6.5vw, 96px); }

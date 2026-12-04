@@ -27,6 +27,7 @@ function ReviewSlides({ language }) {
   const [hidden, setHidden] = useState(() => document.hidden);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const review = reviews[index];
+  const [reviewLinkPrefix, reviewLinkSuffix] = t("about.reviews.cta").split("Google");
   const translation = reviewTranslations[review.id]?.[language];
   const text = translated && translation ? translation : review.original;
   const long = text.length > excerptLength;
@@ -76,7 +77,13 @@ function ReviewSlides({ language }) {
             {translation && language !== review.language && <button type="button" aria-pressed={translated} onClick={() => { setTranslated((value) => !value); setExpanded(false); }}>{t(translated ? "reviews.viewOriginal" : "reviews.translate")}</button>}
             {translated && <span className="review-translated">{t("reviews.translated", { language: languageNames[language] })}</span>}
           </div>
-          <p className="review-attribution">Google</p>
+        </div>
+        <div className="review-link">
+          <a className="about-button" href={reviewProfile.url} target="_blank" rel="noopener noreferrer">
+            <span>{reviewLinkPrefix}<span className="review-google">{"Google".split("").map((letter, index) =>
+              <span key={index}>{letter}</span>)}</span>{reviewLinkSuffix}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </article>
       <div className="review-controls">
@@ -84,7 +91,6 @@ function ReviewSlides({ language }) {
         <div className="review-progress" aria-label={t("reviews.navigation")}>{reviews.map((item, position) => <button key={item.id} type="button" aria-label={t("reviews.goTo", { number: position + 1, name: item.name })} aria-current={index === position ? "true" : undefined} onClick={() => navigate(position)}><span /></button>)}</div>
         <button type="button" className="review-arrow" aria-label={t("reviews.next")} onClick={() => navigate(index + 1)}><span aria-hidden="true">→</span></button>
       </div>
-      <a className="about-button" href={reviewProfile.url} target="_blank" rel="noopener noreferrer">{t("about.reviews.cta")} <span aria-hidden="true">↗</span></a>
     </div>
   );
 }

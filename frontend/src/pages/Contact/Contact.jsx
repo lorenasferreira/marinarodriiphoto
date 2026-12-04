@@ -43,7 +43,7 @@ export default function Contact() {
           <input id="name" name="name" autoComplete="name" required maxLength={120} pattern={".*\\S.*"} />
           <label htmlFor="message">{t("contact.form.message")}</label>
           <textarea id="message" name="message" rows={5} required maxLength={3000} />
-          <button className="contact-link" type="submit">{t("contact.form.open")} <span aria-hidden="true">↗</span></button>
+          <button className="contact-submit" type="submit">{t("contact.form.open")} <span aria-hidden="true">↗</span></button>
         </form>
       </details>
     </section>

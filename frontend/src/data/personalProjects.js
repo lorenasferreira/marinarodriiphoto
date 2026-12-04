@@ -1909,8 +1909,8 @@ export const personalProjects = [
       "id": "vogue-01",
       "src": "/assets/artistic-release/vogue/vogue-01.jpg",
       "small": "/assets/artistic-release/vogue/vogue-01-640.jpg",
-      "width": 984,
-      "height": 1800,
+      "width": 983,
+      "height": 1400,
       "smallWidth": 350,
       "alt": "Captura do PhotoVogue com fotografia de Ticiani de amarelo diante de um mural, creditada a Marina Rodrigues",
       "translations": {
@@ -1950,8 +1950,8 @@ export const personalProjects = [
         "id": "vogue-01",
         "src": "/assets/artistic-release/vogue/vogue-01.jpg",
         "small": "/assets/artistic-release/vogue/vogue-01-640.jpg",
-        "width": 984,
-        "height": 1800,
+        "width": 983,
+        "height": 1400,
         "smallWidth": 350,
         "alt": "Captura do PhotoVogue com fotografia de Ticiani de amarelo diante de um mural, creditada a Marina Rodrigues",
         "translations": {

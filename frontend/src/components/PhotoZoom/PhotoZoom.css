@@ -1,0 +1,19 @@
+.photo-viewer {
+  position: relative;
+  height: 100%;
+  container-type: size;
+  --zoomed-photo-width: calc(min(100cqw, 100cqh * var(--photo-ratio), var(--photo-width)) * var(--zoom));
+}
+.photo-zoom {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: calc(max(0px, (100cqh - var(--zoomed-photo-width) / var(--photo-ratio)) / 2) + 8px);
+  transform: translateX(-50%);
+  display: flex;
+  background: #181716e6;
+  border-radius: var(--radius-pill);
+}
+.photo-zoom button:hover:not([aria-disabled="true"]) { background: #ffffff20; }
+.photo-zoom button[aria-disabled="true"] { opacity: .45; cursor: default; }
+.photo-stage { display: grid; grid: minmax(0, 1fr) / minmax(0, 1fr); place-items: safe center; height: 100%; overflow: auto; }
+.photo-stage img { width: var(--zoomed-photo-width); max-width: none; height: auto; }

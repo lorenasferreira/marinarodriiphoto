@@ -2,10 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Navigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ScrollArrow } from "../../components/BackToTop/BackToTop";
+import PhotoZoom from "../../components/PhotoZoom/PhotoZoom";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import { portfolioTypes } from "../Category/portfolioData";
 import { portfolioPhotoIndex, selectPortfolioPhotos } from "./portfolioSource";
 import usePublicPortfolio from "./usePublicPortfolio";
+import { galleryLayout } from "../../data/galleryLayout";
+import "../../styles/gallery.css";
 import "./Portfolio.css";
 
 import { whatsappUrl as getWhatsappUrl } from "../../data/contact";
@@ -19,7 +23,6 @@ function photoAlt(image, t) {
 function Lightbox({ images, index, onSelect, onClose, focusFallback }) {
   const { t } = useTranslation();
   const dialog = useRef(null);
-  const touch = useRef(null);
   const image = images[index];
   const move = direction => onSelect(images[(index + direction + images.length) % images.length].id);
 
@@ -55,18 +58,14 @@ function Lightbox({ images, index, onSelect, onClose, focusFallback }) {
     } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       move(event.key === "ArrowLeft" ? -1 : 1);
+      if (event.target.closest(".photo-viewer")) {
+        dialog.current.querySelector(".lightbox-controls button").focus({ preventScroll: true });
+      }
     }
   }}>
     <button className="lightbox-close" aria-label={t("gallery.close")} onClick={onClose} autoFocus>×</button>
-    <div className={`lightbox-stage${image.title ? " lightbox-stage-titled" : ""}`} onTouchStart={event => { touch.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }} onTouchEnd={event => {
-      if (!touch.current) return;
-      const dx = event.changedTouches[0].clientX - touch.current.x;
-      const dy = event.changedTouches[0].clientY - touch.current.y;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
-      touch.current = null;
-    }}>
-      <img key={image.src} src={image.src} srcSet={image.srcSet} sizes={image.srcSet ? "90vw" : undefined}
-        alt={photoAlt(image, t)} width={image.width} height={image.height} />
+    <div className="lightbox-content">
+      <PhotoZoom key={image.src} image={image} alt={photoAlt(image, t)} onSwipe={move} />
       {image.title && <p className="lightbox-title">{image.title}</p>}
     </div>
     <div className="lightbox-controls">
@@ -89,7 +88,8 @@ function Gallery({ initialCategory }) {
   const root = useRef(null);
   const focusFallback = useCallback(() => root.current?.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true }), []);
   const whatsappUrl = getWhatsappUrl(t("gallery.whatsapp.message"));
-  const images = selectPortfolioPhotos(photos, active);
+  const layout = galleryLayout(selectPortfolioPhotos(photos, active));
+  const images = layout.map(({ image }) => image);
   const openIndex = portfolioPhotoIndex(images, opened?.id);
   const revealKey = `${active}:${images.map(image => image.id).join(",")}`;
   useScrollReveal(root, revealKey);
@@ -106,15 +106,17 @@ function Gallery({ initialCategory }) {
     {status === "loading" && <p className="portfolio-status" role="status">{t("gallery.loading")}</p>}
     {status === "error" && <div className="portfolio-status"><p role="alert">{t("gallery.unavailable")}</p><button type="button" onClick={retry}>{t("gallery.retry")}</button></div>}
     {status === "ready" && !images.length && <p className="portfolio-status" role="status">{t("gallery.empty")}</p>}
-    <div id="portfolio-gallery" className="portfolio-grid" key={active}>
-      {images.map((image, index) => <figure key={image.id} className={`portfolio-photo ${image.width > image.height ? "is-landscape" : "is-portrait"}`} data-reveal>
-        <button className="photo-hover" type="button" aria-haspopup="dialog" aria-label={image.title
+    <div id="portfolio-gallery" className="photo-gallery" key={active}>
+      {layout.map(({ image, placement }, index) => <figure key={image.id} className={`portfolio-photo ${placement}`} data-reveal>
+        <button type="button" aria-haspopup="dialog" aria-label={image.title
           ? t("gallery.openTitle", { title: image.title })
           : t("gallery.open", { category: t(`portfolio.${image.category}.title`), number: index + 1 })} onClick={() => setOpened({ id: image.id, filter: active })}>
-          <img src={image.thumbnail} width={image.width} height={image.height} alt={photoAlt(image, t)} loading={index < 2 ? "eager" : "lazy"} decoding="async" />
+          <img src={image.thumbnail} srcSet={image.srcSet}
+            sizes={image.srcSet ? placement === "landscape" ? "87vw" : "(max-width: 639px) 87vw, 42vw" : undefined} width={image.width} height={image.height} alt={photoAlt(image, t)} loading={index < 2 ? "eager" : "lazy"} decoding="async" />
         </button>
       </figure>)}
     </div>
+    {images.length > 0 && <ScrollArrow down />}
     <section className="portfolio-invitation" data-reveal>
       <h2>{t("about.cta.title")}</h2>
       <p>{t("home.contact.text")}</p>

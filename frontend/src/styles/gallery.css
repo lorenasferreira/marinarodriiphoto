@@ -1,0 +1,20 @@
+.photo-gallery {
+  --gallery-gap: clamp(20px, 3vw, 48px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--gallery-gap);
+}
+
+.photo-gallery > :is(.landscape, .solo) { grid-column: 1 / -1; }
+.photo-gallery > .solo {
+  justify-self: center;
+  width: calc((100% - var(--gallery-gap)) / 2);
+}
+
+.photo-gallery img { width: 100%; height: auto; }
+
+@media (max-width: 639px) {
+  .photo-gallery { grid-template-columns: minmax(0, 1fr); }
+  .photo-gallery > .solo { width: 100%; }
+}
