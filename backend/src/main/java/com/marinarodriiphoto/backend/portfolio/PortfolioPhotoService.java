@@ -18,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 class PortfolioPhotoService {
-    private static final Set<String> CATEGORIES = Set.of("publicity", "events-bts", "editorial-artistic", "portraits");
+    static final List<String> CATEGORIES = List.of("publicity", "events-bts", "editorial-artistic", "portraits");
     private static final Comparator<PortfolioPhoto> DISPLAY_ORDER =
             Comparator.comparingInt((PortfolioPhoto photo) -> photo.displayOrder).thenComparing(photo -> photo.id);
 
@@ -40,7 +40,7 @@ class PortfolioPhotoService {
 
         // Every order writer takes the same locks in the same order, including cross-category edits.
         List<PortfolioPhoto> all = repository.lockAllInIdOrder();
-        PortfolioPhoto photo = all.stream().filter(row -> row.id == id).findFirst()
+        PortfolioPhoto photo = all.stream().filter(row -> row.id == id && row.galleryPhoto()).findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Portfolio photograph not found."));
         // New uploads start with both fields. Keep that invariant without requiring legacy backfills.
         if (photo.cloudinaryPublicId != null && hasText(photo.title) && hasText(photo.altText)) {
@@ -58,6 +58,9 @@ class PortfolioPhotoService {
             assignPositions(previous);
         }
 
+        if (!published || !photo.category.equals(category)) {
+            photo.categoryCover = false;
+        }
         photo.category = category;
         photo.altText = altText;
         titleChange.ifPresent(title -> photo.title = title.isEmpty() ? null : title);
@@ -68,16 +71,32 @@ class PortfolioPhotoService {
     }
 
     @Transactional
-    List<PortfolioPhoto> reorder(String category, List<Long> photoIds) {
+    void selectCover(String category, long photoId) {
+        requireCategory(category);
+        List<PortfolioPhoto> all = repository.lockAllInIdOrder();
+        List<PortfolioPhoto> photos = inCategory(all, category);
+        PortfolioPhoto selected = photos.stream()
+                .filter(photo -> photo.id == photoId && photo.published && PublicPortfolioController.toPublicPhoto(photo) != null)
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Select a published photograph in this category."));
+        photos.forEach(photo -> photo.categoryCover = photo == selected);
+        all.stream().filter(photo -> photo.dedicatedCover && category.equals(photo.category))
+                .forEach(photo -> photo.published = false);
+    }
+
+    @Transactional
+    List<PortfolioPhoto> reorder(String category, List<Long> photoIds, List<Long> previousPhotoIds) {
         requireCategory(category);
         Set<Long> requested = new HashSet<>(photoIds);
         if (requested.size() != photoIds.size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The order contains duplicate photo IDs.");
         }
 
-        Map<Long, PortfolioPhoto> current = inCategory(repository.lockAllInIdOrder(), category).stream()
-                .collect(Collectors.toMap(photo -> photo.id, Function.identity()));
-        if (!current.keySet().equals(requested)) {
+        List<PortfolioPhoto> saved = inCategory(repository.lockAllInIdOrder(), category);
+        Map<Long, PortfolioPhoto> current = saved.stream().collect(Collectors.toMap(photo -> photo.id, Function.identity()));
+        if (!current.keySet().equals(requested)
+                || (previousPhotoIds != null && !saved.stream().map(photo -> photo.id).toList().equals(previousPhotoIds))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Send every photo in this category exactly once. Refresh the list and try again.");
         }
@@ -90,7 +109,7 @@ class PortfolioPhotoService {
     @Transactional(isolation = Isolation.SERIALIZABLE)
     PortfolioPhoto appendDraft(PortfolioPhoto photo) {
         int last = repository.lockAllInIdOrder().stream()
-                .filter(row -> row.category.equals(photo.category))
+                .filter(row -> row.galleryPhoto() && row.category.equals(photo.category))
                 .mapToInt(row -> row.displayOrder).max().orElse(-1);
         photo.displayOrder = Math.addExact(last, 1);
         return repository.save(photo);
@@ -125,12 +144,12 @@ class PortfolioPhotoService {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
-    private static List<PortfolioPhoto> inCategory(List<PortfolioPhoto> photos, String category) {
-        return photos.stream().filter(photo -> category.equals(photo.category)).sorted(DISPLAY_ORDER)
+    static List<PortfolioPhoto> inCategory(List<PortfolioPhoto> photos, String category) {
+        return photos.stream().filter(photo -> photo.galleryPhoto() && category.equals(photo.category)).sorted(DISPLAY_ORDER)
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    private static void assignPositions(List<PortfolioPhoto> photos) {
+    static void assignPositions(List<PortfolioPhoto> photos) {
         for (int position = 0; position < photos.size(); position++) {
             photos.get(position).displayOrder = position;
         }

@@ -31,6 +31,14 @@ class CloudinaryPortfolioMedia {
         return new Asset(publicId, assetId);
     }
 
+    void destroy(String publicId) throws IOException {
+        Map<?, ?> result = cloudinary.uploader().destroy(publicId,
+                Map.of("resource_type", "image", "type", TYPE, "invalidate", true));
+        if (!"ok".equals(result.get("result")) && !"not found".equals(result.get("result"))) {
+            throw new IOException("Cloudinary deletion could not be confirmed.");
+        }
+    }
+
     static Map<String, Object> uploadOptions(UUID reference) {
         // Cloudinary supports folder in fixed and dynamic mode for backward compatibility.
         return Map.of("folder", FOLDER, "public_id", reference.toString(), "overwrite", false,

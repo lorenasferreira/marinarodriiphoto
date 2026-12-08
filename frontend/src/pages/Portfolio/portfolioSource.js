@@ -22,7 +22,21 @@ export function portfolioPhotoIndex(photos, id) {
 export async function fetchPublicPortfolio(signal) {
   const response = await fetch("/api/public/portfolio", { signal, cache: "no-store", credentials: "omit" });
   if (!response.ok) throw new Error("Could not load the public Portfolio.");
-  const rows = await response.json();
+  return normalizePhotos(await response.json());
+}
+
+export async function fetchPortfolioCategories(signal) {
+  const response = await fetch("/api/public/portfolio/categories", { signal, cache: "no-store", credentials: "omit" });
+  if (!response.ok) throw new Error("Could not load Portfolio categories.");
+  const { order, covers } = await response.json();
+  if (!Array.isArray(order) || (order.length && (order.length !== portfolioTypes.length
+      || new Set(order).size !== order.length || order.some(category => !portfolioTypes.includes(category))))) {
+    throw new Error("Invalid Portfolio category order.");
+  }
+  return { order, covers: normalizePhotos(covers) };
+}
+
+function normalizePhotos(rows) {
   if (!Array.isArray(rows)) throw new Error("Invalid public Portfolio response.");
   const ids = new Set();
   return rows.map(row => {
@@ -35,6 +49,8 @@ export async function fetchPublicPortfolio(signal) {
     return {
       id: row.id,
       category: row.category,
+      categoryCover: row.categoryCover === true,
+      defaultCategoryCover: row.defaultCategoryCover === true,
       width: row.width,
       height: row.height,
       title: typeof row.title === "string" ? row.title : null,

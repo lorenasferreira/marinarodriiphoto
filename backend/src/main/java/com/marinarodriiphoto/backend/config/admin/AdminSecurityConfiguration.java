@@ -52,7 +52,7 @@ class AdminSecurityConfiguration {
         return http.authenticationProvider(provider)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/public/portfolio",
-                                "/api/public/portfolio/{id}/media/{variant}").permitAll()
+                                "/api/public/portfolio/{id}/media/{variant}", "/api/public/portfolio/categories").permitAll()
                         .requestMatchers(HttpMethod.GET, BASE + "/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, LOGIN).permitAll()
                         .requestMatchers(HttpMethod.GET, BASE + "/session")

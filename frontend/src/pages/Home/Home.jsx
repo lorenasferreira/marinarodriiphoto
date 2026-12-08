@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import "./Home.css";
+import usePublicPortfolio from "../Portfolio/usePublicPortfolio";
+import { categoryCover } from "../Portfolio/categoryCovers";
 import { Link } from "react-router-dom";
 
 const desktopImages = [
@@ -13,9 +15,10 @@ const desktopImages = [
 ];
 
 const selectedWorks = [
-  { type: "editorial-artistic", image: "editorial-01.jpg", alt: "editorial" },
-  { type: "portraits", image: "portrait-01.jpg", alt: "portrait" },
-  { type: "publicity", image: "publicity-01.webp", alt: "publicity" },
+  { type: "editorial-artistic", label: "editorial" },
+  { type: "portraits", label: "portrait" },
+  { type: "publicity", label: "publicity" },
+  { type: "events-bts", label: "bts" },
 ];
 
 const mobileImages = [
@@ -32,6 +35,8 @@ function Home() {
   const { t } = useTranslation();
   const root = useRef(null);
   useScrollReveal(root);
+  const { photos, order, covers } = usePublicPortfolio();
+  const works = order.length ? order.map(category => selectedWorks.find(work => work.type === category)) : selectedWorks;
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -165,27 +170,33 @@ function Home() {
           <h2 id="home-works-title">{t("home.works.title")}</h2>
         </header>
         <div className="home-works-list">
-          {selectedWorks.map((work, index) => (
-            <article className="home-work" key={work.type} aria-labelledby={`home-work-${work.type}`}>
-              <figure className="home-work-photo" data-reveal>
-                <div className="photo-hover">
-                  <img src={`/assets/images/portfolio/${work.type}/${work.image}`} alt={t(`packages.${work.alt}.alt`)} loading="lazy" decoding="async" />
+          {works.map((work, index) => {
+            const cover = covers.find(photo => photo.category === work.type) ?? categoryCover(photos, work.type);
+            return (
+              <article className="home-work" key={work.type} aria-labelledby={`home-work-${work.type}`}>
+                <figure className="home-work-photo" data-reveal>
+                  <div className="photo-hover">
+                    {cover
+                      ? <img src={cover.src} srcSet={cover.srcSet} sizes="(max-width: 768px) 90vw, 55vw"
+                          alt={cover.altText?.trim() || t(`packages.${work.label}.alt`)} loading="lazy" decoding="async" />
+                      : <div className="home-cover-placeholder" aria-hidden="true" />}
+                  </div>
+                  <figcaption>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <span>{t(`portfolio.${work.type}.subtitle`)}</span>
+                  </figcaption>
+                </figure>
+                <div className="home-work-copy" data-reveal style={{ "--reveal-delay": "80ms" }}>
+                  <p className="home-eyebrow">{t("home.works.category")}</p>
+                  <h3 id={`home-work-${work.type}`}>{t(`packages.${work.label}.title`)}</h3>
+                  <p className="home-body">{t(`portfolio.${work.type}.text`)}</p>
+                  <Link className="home-editorial-link" to={`/portfolio/${work.type}`}>
+                    {t("home.works.view")} <span className="home-sr-only">— {t(`packages.${work.label}.title`)}</span><span aria-hidden="true">↗</span>
+                  </Link>
                 </div>
-                <figcaption>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <span>{t(`portfolio.${work.type}.subtitle`)}</span>
-                </figcaption>
-              </figure>
-              <div className="home-work-copy" data-reveal style={{ "--reveal-delay": "80ms" }}>
-                <p className="home-eyebrow">{t("home.works.category")}</p>
-                <h3 id={`home-work-${work.type}`}>{t(`packages.${work.alt}.title`)}</h3>
-                <p className="home-body">{t(`portfolio.${work.type}.text`)}</p>
-                <Link className="home-editorial-link" to={`/portfolio/${work.type}`}>
-                  {t("home.works.view")} <span className="home-sr-only">— {t(`packages.${work.alt}.title`)}</span><span aria-hidden="true">↗</span>
-                </Link>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
         <div className="home-portfolio-cta" data-reveal>
           <Link className="home-editorial-link" to="/packages">

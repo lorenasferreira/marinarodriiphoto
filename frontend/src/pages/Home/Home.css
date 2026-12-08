@@ -241,8 +241,8 @@
 .home-page .home-work:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
 .home-page .home-work:nth-child(even) .home-work-photo { grid-column: 2; grid-row: 1; }
 .home-page .home-work:nth-child(even) .home-work-copy { grid-column: 1; grid-row: 1; }
-.home-page .home-work-photo img { aspect-ratio: 5 / 4; object-fit: cover; }
-.home-page .home-work:nth-child(even) .home-work-photo img { aspect-ratio: 4 / 5; }
+.home-page .home-work-photo :is(img, .home-cover-placeholder) { aspect-ratio: 5 / 4; object-fit: cover; }
+.home-page .home-work:nth-child(even) .home-work-photo :is(img, .home-cover-placeholder) { aspect-ratio: 4 / 5; }
 .home-page .home-work-photo figcaption {
   display: flex;
   justify-content: space-between;

@@ -1,10 +1,13 @@
 import { useRef, useState } from "react";
 import { portfolioTypes } from "../pages/Category/portfolioData";
 import { categoryLabels } from "./adminCopy";
+import WorkspaceImageForm from "./WorkspaceImageForm";
+import PortfolioOrdering from "./PortfolioOrdering";
+import CategoryCoverEditor from "./CategoryCoverEditor";
 import PortfolioPhotoTextFields from "./PortfolioPhotoTextFields";
 import PhotoPreview from "./PhotoPreview";
 import PortfolioPhotoUploadForm from "./PortfolioPhotoUploadForm";
-import { metadataForSave, movePhotoIds, reorderPortfolioPhotos, updatePortfolioPhoto, uploadPortfolioPhoto } from "./portfolioPhotoApi";
+import { changeWorkspacePhoto, metadataForSave, movePhotoIds, uploadWorkspaceImage, reorderPortfolioPhotos, updatePortfolioPhoto, uploadPortfolioPhoto } from "./portfolioPhotoApi";
 
 function PhotoStatus({ published }) {
   return <small className="admin-photo-status">
@@ -15,11 +18,12 @@ function PhotoStatus({ published }) {
   </small>;
 }
 
-function PhotoEditor({ photo, photos, disabled, onSave, onMove, onVisibility }) {
+function PhotoEditor({ photo, photos, disabled, onSave, onMove, onVisibility, onReplace, onTrash }) {
   const [draft, setDraft] = useState({
     category: photo.category, title: photo.title ?? "", altText: photo.altText ?? "", published: photo.published,
   });
   const [preview, setPreview] = useState(false);
+  const [replacing, setReplacing] = useState(false);
   const metadataRequired = Boolean(photo.cloudinaryPublicId && photo.title?.trim() && photo.altText?.trim());
   const earlier = movePhotoIds(photos, photo, -1);
   const later = movePhotoIds(photos, photo, 1);
@@ -31,8 +35,6 @@ function PhotoEditor({ photo, photos, disabled, onSave, onMove, onVisibility }) 
     <img src={photo.thumbnailUrl} alt={photo.altText || photo.originalFilename} />
     <h2>{photo.title || photo.originalFilename}</h2>
     <dl>
-      <dt>ID da foto</dt><dd>{photo.id}</dd>
-      <dt>Nome original do arquivo</dt><dd>{photo.originalFilename}</dd>
       <dt>Dimensões</dt><dd>{photo.width} × {photo.height} px</dd>
       <dt>Posição na categoria</dt><dd>{photo.displayOrder + 1}</dd>
       <dt>Visibilidade salva</dt><dd><PhotoStatus published={photo.published} /></dd>
@@ -54,13 +56,31 @@ function PhotoEditor({ photo, photos, disabled, onSave, onMove, onVisibility }) 
       <button type="button" disabled={disabled || edited || !earlier} onClick={() => onMove(earlier)}><span aria-hidden="true">←</span> Mover para antes</button>
       <button type="button" disabled={disabled || edited || !later} onClick={() => onMove(later)}>Mover para depois <span aria-hidden="true">→</span></button>
     </div>
+    <div className="admin-actions admin-photo-management">
+      <button type="button" disabled={disabled || edited} aria-expanded={replacing}
+        onClick={() => setReplacing(open => !open)}>Substituir imagem</button>
+      <button type="button" disabled={disabled || edited || replacing} onClick={onTrash}>Mover para a lixeira</button>
+    </div>
+    {replacing && <WorkspaceImageForm label="Confirmar substituição" disabled={disabled}
+      onCancel={() => setReplacing(false)} onConfirm={onReplace}>
+      <p className="admin-note">Depois de substituir a imagem, confira se o texto alternativo ainda descreve a fotografia.</p>
+    </WorkspaceImageForm>}
     {edited && <p className="admin-note">Salve os detalhes da foto antes de mudar a ordem ou a visibilidade.</p>}
     {preview && <PhotoPreview photo={photo} onClose={() => setPreview(false)} />}
   </>;
 }
 
 export default function PortfolioPhotoManager({ library, record }) {
-  const { photos, revision, status, saving, feedback, reload, save } = library;
+  const { photos: allPhotos, categoryOrder, revision, status, saving, feedback, reload, save } = library;
+  const photos = allPhotos.filter(item => !item.dedicatedCover && !item.trashedAt);
+  const [workspace, setWorkspace] = useState("gallery");
+  const [orderDirty, setOrderDirty] = useState(false);
+  function changeWorkspace(next) {
+    if (next === workspace) return;
+    if (orderDirty && !window.confirm("Descartar as alterações de ordem ainda não salvas?")) return;
+    setOrderDirty(false);
+    setWorkspace(next);
+  }
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState(null);
@@ -85,6 +105,21 @@ export default function PortfolioPhotoManager({ library, record }) {
     if (await save(signal => updatePortfolioPhoto(photo.id, metadata, signal), message)) {
       editorRef.current?.focus({ preventScroll: true });
       record(`${message} ${photo.originalFilename}`);
+    }
+  }
+
+  async function replace(file) {
+    if (await save(signal => uploadWorkspaceImage(`photos/${photo.id}/replacement`, file, signal),
+      "Imagem substituída. Confira o texto alternativo da fotografia.")) {
+      record(`Imagem substituída · ${photo.title || photo.originalFilename}`);
+    }
+  }
+
+  async function trash() {
+    if (!window.confirm("Tem certeza de que deseja mover esta fotografia para a lixeira? Você poderá restaurá-la durante os próximos 30 dias.")) return;
+    if (await save(signal => changeWorkspacePhoto(`photos/${photo.id}/trash`, signal), "Fotografia movida para a lixeira.")) {
+      setSelected(null);
+      record(`Foto movida para a lixeira · ${photo.title || photo.originalFilename}`);
     }
   }
 
@@ -124,47 +159,65 @@ export default function PortfolioPhotoManager({ library, record }) {
 
   return <>
     <div className="admin-section-heading">
-      <div><p className="prototype-eyebrow">Biblioteca de imagens</p><h1>Fotografias</h1></div>
+      <div><p className="prototype-eyebrow">Estúdio</p><h1>Portfólio comercial</h1></div>
       <div className="admin-actions">
-        <button type="button" disabled={status === "loading" || saving} onClick={reload}>Atualizar fotos</button>
-        <button type="button" className="admin-primary" disabled={status !== "ready" || saving}
-          aria-expanded={uploadOpen} onClick={() => setUploadOpen(open => !open)}>Enviar foto</button>
+        <button type="button" disabled={status === "loading" || saving} onClick={() => {
+          if (!orderDirty || window.confirm("Descartar as alterações de ordem ainda não salvas?")) {
+            setOrderDirty(false);
+            reload();
+          }
+        }}>Atualizar fotos</button>
       </div>
     </div>
-    <p className="admin-note">Os detalhes e a ordem das fotos são salvos no banco de dados. A substituição e a exclusão de arquivos ainda não estão disponíveis.</p>
-    {uploadOpen && <PortfolioPhotoUploadForm initialCategory={category === "all" ? portfolioTypes[0] : category}
-      disabled={saving || status !== "ready"} onUpload={upload} onCancel={() => setUploadOpen(false)} />}
-    <div className="admin-toolbar">
-      <label>Buscar fotos<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
-      <label>Filtrar por categoria<select value={category} onChange={event => setCategory(event.target.value)}>
-        <option value="all">Todas as categorias</option>
-        {portfolioTypes.map(item => <option key={item} value={item}>{categoryLabels[item]}</option>)}
-      </select></label>
-      {status === "ready" && <span>{shown.length} {shown.length === 1 ? "foto" : "fotos"}</span>}
-    </div>
+    <nav className="admin-portfolio-nav" aria-label="Editar portfólio">
+      {[["gallery", "Galeria e ordem"], ["covers", "Capas das categorias"], ["categories", "Ordem das categorias"], ["library", "Biblioteca de fotos"]]
+        .map(([id, label]) => <button key={id} type="button" aria-pressed={id === workspace} disabled={saving}
+          onClick={() => changeWorkspace(id)}>{label}</button>)}
+    </nav>
     <div className="admin-feedback">
-      {saving && <p role="status">{uploading ? "Enviando e salvando a foto…" : "Salvando e atualizando a lista de fotos…"}</p>}
+      {saving && <p role="status">{uploading ? "Enviando foto…" : "Salvando alterações…"}</p>}
       {status === "loading" && <p role="status">Carregando fotos…</p>}
       {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>}
     </div>
-    {photos.length > 0 && <div className="admin-library">
-      <div className="admin-photo-sections">
-        <section aria-label="Fotografias publicadas">
-          <div className="admin-photo-grid">{published.map(photoCard)}</div>
-          {shown.length > 0 && !published.length && <p>Nenhuma fotografia publicada nesta seleção.</p>}
-        </section>
-        {hidden.length > 0 && <section className="admin-hidden-photos" aria-labelledby="admin-hidden-title">
-          <h2 id="admin-hidden-title">Fotografias ocultas</h2>
-          <div className="admin-photo-grid">{hidden.map(photoCard)}</div>
+    {status === "ready" && (workspace === "gallery" || workspace === "categories") &&
+      <PortfolioOrdering key={workspace} photos={allPhotos} categoryOrder={categoryOrder} saving={saving} save={save}
+        categoriesOnly={workspace === "categories"} setWorkspaceDirty={setOrderDirty} />}
+    {status === "ready" && workspace === "covers" && <CategoryCoverEditor photos={allPhotos} disabled={saving} save={save} />}
+    {workspace === "library" && <section aria-labelledby="admin-library-title">
+    <div className="admin-section-heading">
+      <h2 id="admin-library-title">Biblioteca de fotos</h2>
+      <button type="button" className="admin-primary" disabled={status !== "ready" || saving}
+        aria-expanded={uploadOpen} onClick={() => setUploadOpen(open => !open)}>Enviar foto</button>
+    </div>
+      {uploadOpen && <PortfolioPhotoUploadForm initialCategory={category === "all" ? portfolioTypes[0] : category}
+        disabled={saving || status !== "ready"} onUpload={upload} onCancel={() => setUploadOpen(false)} />}
+      <div className="admin-toolbar">
+        <label>Buscar fotos<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
+        <label>Filtrar por categoria<select value={category} onChange={event => setCategory(event.target.value)}>
+          <option value="all">Todas as categorias</option>
+          {portfolioTypes.map(item => <option key={item} value={item}>{categoryLabels[item]}</option>)}
+        </select></label>
+        {status === "ready" && <span>{shown.length} {shown.length === 1 ? "foto" : "fotos"}</span>}
+      </div>
+      {photos.length > 0 && <div className="admin-library">
+        <div className="admin-photo-sections">
+          <section aria-label="Fotografias publicadas">
+            <div className="admin-photo-grid">{published.map(photoCard)}</div>
+            {shown.length > 0 && !published.length && <p>Nenhuma fotografia publicada nesta seleção.</p>}
+          </section>
+          {hidden.length > 0 && <section className="admin-hidden-photos" aria-labelledby="admin-hidden-title">
+            <h2 id="admin-hidden-title">Fotografias ocultas</h2>
+            <div className="admin-photo-grid">{hidden.map(photoCard)}</div>
         </section>}
-        {!shown.length && <p>Nenhuma foto corresponde à busca.</p>}
+        {!shown.length && <p className="admin-empty-state">Nenhuma foto encontrada. Experimente outra busca ou categoria.</p>}
       </div>
       <aside ref={editorRef} className="admin-metadata" tabIndex={0} aria-label="Detalhes da foto">
         {photo
-          ? <PhotoEditor key={`${photo.id}:${revision}`} photo={photo} photos={photos} disabled={saving || status !== "ready"} onSave={saveDetails} onMove={saveOrder} onVisibility={saveVisibility} />
+          ? <PhotoEditor key={`${photo.id}:${revision}`} photo={photo} photos={photos} disabled={saving || status !== "ready"} onSave={saveDetails} onMove={saveOrder} onVisibility={saveVisibility} onReplace={replace} onTrash={trash} />
           : <p>Selecione uma foto para ver ou editar os detalhes.</p>}
       </aside>
     </div>}
-    {status === "ready" && !photos.length && <p>Ainda não há fotos na biblioteca.</p>}
+    {status === "ready" && !photos.length && <p className="admin-empty-state">A biblioteca está vazia. Use “Enviar foto” para adicionar uma fotografia.</p>}
+    </section>}
   </>;
 }

@@ -66,6 +66,9 @@ class PortfolioPhotoApiTests {
             }
 
             @Override
+            public void delete(PortfolioPhoto photo) { rows.remove(photo); }
+
+            @Override
             public PortfolioPhoto save(PortfolioPhoto photo) {
                 if (databaseFailure) throw new DataAccessResourceFailureException("Database unavailable");
                 photo.id = 4L;
@@ -215,6 +218,33 @@ class PortfolioPhotoApiTests {
         assertEquals(1, first.displayOrder);
         assertEquals(0, second.displayOrder);
         assertEquals(0, portrait.displayOrder);
+    }
+
+    @Test
+    void replacesCategoryCoverWithoutReorderingAndClearsItWhenHidden() throws Exception {
+        for (PortfolioPhoto photo : List.of(first, second)) {
+            photo.published = true;
+            photo.imageUrl = "/assets/images/portfolio/publicity/" + photo.originalFilename;
+            photo.importSourcePath = photo.imageUrl;
+            photo.thumbnailUrl = "/assets/images/portfolio-thumbnails/publicity/" + photo.originalFilename + ".jpg";
+        }
+        String path = ORDER + "publicity/cover";
+        jsonPut(path, "{\"photoId\":2}").andExpect(status().isNoContent());
+        mvc.perform(get(PHOTOS)).andExpect(jsonPath("$[2].categoryCover").value(true));
+        jsonPut(path, "{\"photoId\":3}").andExpect(status().isBadRequest());
+        jsonPut(path, "{\"photoId\":1.5}").andExpect(status().isBadRequest());
+        jsonPut(path, "{\"photoId\":1}").andExpect(status().isNoContent());
+        mvc.perform(get(PHOTOS))
+                .andExpect(jsonPath("$[1].categoryCover").value(true))
+                .andExpect(jsonPath("$[2].categoryCover").value(false));
+        assertEquals(0, first.displayOrder);
+        assertEquals(1, second.displayOrder);
+        assertEquals(0, cloudinaryCalls);
+
+        jsonPut(PHOTOS + "/1", """
+                {"category":"publicity","published":false,"displayOrder":0}
+                """).andExpect(status().isOk()).andExpect(jsonPath("$.categoryCover").value(false));
+        jsonPut(path, "{\"photoId\":1}").andExpect(status().isBadRequest());
     }
 
     @Test

@@ -84,11 +84,11 @@ function Gallery({ initialCategory }) {
     setOpened(selection => selection && portfolioPhotoIndex(selectPortfolioPhotos(photos, selection.filter), selection.id) >= 0
       ? selection : null);
   }, []);
-  const { photos, status, retry } = usePublicPortfolio(syncOpenPhoto);
+  const { photos, order, status, retry } = usePublicPortfolio(syncOpenPhoto);
   const root = useRef(null);
   const focusFallback = useCallback(() => root.current?.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true }), []);
   const whatsappUrl = getWhatsappUrl(t("gallery.whatsapp.message"));
-  const layout = galleryLayout(selectPortfolioPhotos(photos, active));
+  const layout = galleryLayout(selectPortfolioPhotos(photos, active), true);
   const images = layout.map(({ image }) => image);
   const openIndex = portfolioPhotoIndex(images, opened?.id);
   const revealKey = `${active}:${images.map(image => image.id).join(",")}`;
@@ -101,7 +101,7 @@ function Gallery({ initialCategory }) {
       <p>{t("gallery.intro")}</p>
     </header>
     <nav className="portfolio-filters" aria-label={t("gallery.filters")}>
-      {["all", ...portfolioTypes].map(category => <button key={category} type="button" aria-pressed={active === category} aria-controls="portfolio-gallery" onClick={() => { setOpened(null); setActive(category); }}>{t(category === "all" ? "gallery.all" : `portfolio.${category}.title`)}</button>)}
+      {["all", ...(order.length ? order : portfolioTypes)].map(category => <button key={category} type="button" aria-pressed={active === category} aria-controls="portfolio-gallery" onClick={() => { setOpened(null); setActive(category); }}>{t(category === "all" ? "gallery.all" : `portfolio.${category}.title`)}</button>)}
     </nav>
     {status === "loading" && <p className="portfolio-status" role="status">{t("gallery.loading")}</p>}
     {status === "error" && <div className="portfolio-status"><p role="alert">{t("gallery.unavailable")}</p><button type="button" onClick={retry}>{t("gallery.retry")}</button></div>}

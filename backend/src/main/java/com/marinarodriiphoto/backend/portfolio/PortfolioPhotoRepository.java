@@ -12,6 +12,8 @@ public interface PortfolioPhotoRepository extends Repository<PortfolioPhoto, Lon
 
     PortfolioPhoto save(PortfolioPhoto photo);
 
+    void delete(PortfolioPhoto photo);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select photo from PortfolioPhoto photo order by photo.id")
     List<PortfolioPhoto> lockAllInIdOrder();

@@ -21,7 +21,7 @@ test("preserves the SPA rewrite and excludes API and asset paths by default", ()
 test("proxies only admin and public portfolio routes and disables caching", () => {
   const origin = "https://backend.example.test";
   const { rewrites, headers } = loadConfig({ RAILWAY_BACKEND_ORIGIN: origin, VITE_ADMIN_ENABLED: "true" });
-  const paths = ["/api/admin/:path*", "/api/public/portfolio", "/api/public/portfolio/:id/media/:variant"];
+  const paths = ["/api/admin/:path*", "/api/public/portfolio", "/api/public/portfolio/categories", "/api/public/portfolio/:id/media/:variant"];
   assert.deepEqual(rewrites.slice(0, -1), paths.map(source => ({ source, destination: origin + source })));
   for (const source of paths) {
     assert.ok(headers.find(entry => entry.source === source).headers

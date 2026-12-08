@@ -6,6 +6,7 @@ export const categoryLabels = {
 };
 
 const validationMessages = new Map([
+  ["Select a published photograph in this category.", "Escolha uma foto publicada nesta categoria."],
   ["Unknown Portfolio category.", "Selecione uma categoria válida."],
   ["Display order is outside the destination category.", "Escolha uma posição válida para essa categoria."],
   ["The order contains duplicate photo IDs.", "A ordem contém fotos repetidas. Atualize a lista e tente novamente."],
@@ -32,6 +33,7 @@ export function photoErrorMessage(error) {
   switch (error.status) {
     case 400: return validationMessages.get(error.message) ?? "Confira os campos e tente novamente.";
     case 403: return "Não foi possível autorizar esta ação. Atualize a página e tente novamente.";
+    case 410: return "O prazo para restaurar esta fotografia terminou.";
     case 404: return "Foto não encontrada. Atualize a lista e tente novamente.";
     case 413: return "A foto ultrapassa o limite de tamanho para envio.";
     case 415: return "Envie uma imagem JPEG, PNG ou WebP.";
@@ -50,6 +52,7 @@ export function photoErrorMessage(error) {
 
 export const adminLinks = [
   { to: "/admin", label: "Visão geral", icon: "⌂", end: true },
-  { to: "/admin/photos", label: "Fotografias", icon: "▧" },
+  { to: "/admin/photos", label: "Portfólio", icon: "▧" },
+  { to: "/admin/trash", label: "Lixeira", icon: "⌫" },
   { to: "/admin/password", label: "Alterar senha", icon: "⚿" },
 ];

@@ -88,7 +88,8 @@ class AdminSecurityTests {
         mvc.perform(get(BASE + "/photos").session(pending)).andExpect(status().isForbidden());
         mvc.perform(multipart(BASE + "/photos").file("file", new byte[]{1}).session(pending).with(csrf().asHeader()))
                 .andExpect(status().isForbidden());
-        for (String path : List.of("/photos/1", "/photo-categories/publicity/order")) {
+        for (String path : List.of("/photos/1", "/photo-categories/publicity/order",
+                "/photo-categories/order", "/photo-categories/publicity/cover")) {
             mvc.perform(put(BASE + path).session(pending).with(csrf())).andExpect(status().isForbidden());
         }
         String replacement = "new-unique-password";
@@ -141,7 +142,8 @@ class AdminSecurityTests {
     void portfolioReadsAndBothWriteRoutesRequireAuthorizationAndWritesRequireCsrf() throws Exception {
         mvc.perform(get(BASE + "/photos")).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401));
-        for (String path : List.of("/photos/1", "/photo-categories/publicity/order")) {
+        for (String path : List.of("/photos/1", "/photo-categories/publicity/order",
+                "/photo-categories/order", "/photo-categories/publicity/cover")) {
             mvc.perform(put(BASE + path).with(csrf())).andExpect(status().isUnauthorized());
             mvc.perform(put(BASE + path).with(user("viewer").roles("VIEWER")).with(csrf()))
                     .andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value(403));
@@ -162,8 +164,9 @@ class AdminSecurityTests {
     }
 
     @Test
-    void exposesOnlyTheTwoPublicPortfolioGetRoutesAnonymously() throws Exception {
+    void exposesOnlyPublicPortfolioGetRoutesAnonymously() throws Exception {
         mvc.perform(get("/api/public/portfolio")).andExpect(status().isOk());
+        mvc.perform(get("/api/public/portfolio/categories")).andExpect(status().isOk());
         mvc.perform(get("/api/public/portfolio/1/media/320")).andExpect(status().isOk());
         mvc.perform(get("/api/public/portfolio/extra")).andExpect(status().isUnauthorized());
         mvc.perform(put("/api/public/portfolio").with(csrf())).andExpect(status().isUnauthorized());
@@ -173,7 +176,8 @@ class AdminSecurityTests {
 
     @RestController
     static class PublicReadFixture {
-        @GetMapping({"/api/public/portfolio", "/api/public/portfolio/{id}/media/{variant}", "/api/admin/photos"})
+        @GetMapping({"/api/public/portfolio", "/api/public/portfolio/{id}/media/{variant}",
+                "/api/public/portfolio/categories", "/api/admin/photos"})
         String read() {
             return "public";
         }

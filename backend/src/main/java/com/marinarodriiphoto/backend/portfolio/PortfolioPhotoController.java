@@ -57,17 +57,26 @@ class PortfolioPhotoController {
 
     @PutMapping("/photo-categories/{category}/order")
     List<PhotoResponse> reorder(@PathVariable String category, @Valid @RequestBody PhotoOrder order) {
-        return service.reorder(category, order.photoIds().stream().map(PortfolioPhotoController::readId).toList())
+        return service.reorder(category, order.photoIds().stream().map(PortfolioPhotoController::readId).toList(),
+                order.previousPhotoIds() == null ? null : order.previousPhotoIds().stream().map(PortfolioPhotoController::readId).toList())
                 .stream().map(this::response).toList();
     }
 
+    @PutMapping("/photo-categories/{category}/cover")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void selectCover(@PathVariable String category, @Valid @RequestBody CoverSelection selection) {
+        service.selectCover(category, readId(selection.photoId()));
+    }
+
+    record CoverSelection(@NotNull JsonNode photoId) {}
+
     private PhotoResponse response(PortfolioPhoto photo) {
         String publicId = photo.cloudinaryPublicId;
-        return new PhotoResponse(photo.id, photo.category, photo.displayOrder, photo.published,
+        return new PhotoResponse(photo.id, photo.category, photo.displayOrder, photo.published, photo.categoryCover,
                 photo.originalFilename, photo.title, photo.width, photo.height, photo.altText,
                 photo.imageUrl, photo.thumbnailUrl, publicId == null ? photo.imageUrl : media.originalUrl(publicId),
                 publicId == null ? List.of() : media.responsiveUrls(publicId, photo.width),
-                photo.cloudinaryAssetId, publicId, photo.importSourcePath);
+                photo.cloudinaryAssetId, publicId, photo.importSourcePath, photo.dedicatedCover, photo.trashedAt);
     }
 
     private static long readId(JsonNode id) {
@@ -116,11 +125,11 @@ class PortfolioPhotoController {
         }
     }
 
-    record PhotoOrder(@NotNull List<JsonNode> photoIds) {}
+    record PhotoOrder(@NotNull List<JsonNode> photoIds, List<JsonNode> previousPhotoIds) {}
 
-    record PhotoResponse(long id, String category, int displayOrder, boolean published,
+    record PhotoResponse(long id, String category, int displayOrder, boolean published, boolean categoryCover,
                          String originalFilename, String title, int width, int height, String altText,
                          String imageUrl, String thumbnailUrl, String originalUrl,
                          List<CloudinaryPortfolioMedia.DeliverySource> responsiveUrls, String cloudinaryAssetId,
-                         String cloudinaryPublicId, String importSourcePath) {}
+                         String cloudinaryPublicId, String importSourcePath, boolean dedicatedCover, java.time.Instant trashedAt) {}
 }
