@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { bundledPhotos, fetchPublicPortfolio } from "./portfolioSource.js";
+import { bundledPhotos, fetchPublicPortfolio, fetchPortfolioCategories } from "./portfolioSource.js";
 
 const useApi = import.meta.env.VITE_PUBLIC_PORTFOLIO_API === "true";
 
 export default function usePublicPortfolio(onPhotos) {
   const [result, setResult] = useState(() => useApi
-    ? { photos: [], status: "loading" }
-    : { photos: bundledPhotos, status: "ready" });
+    ? { photos: [], order: [], covers: [], status: "loading" }
+    : { photos: bundledPhotos, order: [], covers: [], status: "ready" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -17,14 +17,17 @@ export default function usePublicPortfolio(onPhotos) {
       const controller = new AbortController();
       request = controller;
       try {
-        const photos = await fetchPublicPortfolio(controller.signal);
+        const [photos, { order, covers }] = await Promise.all([
+          fetchPublicPortfolio(controller.signal), fetchPortfolioCategories(controller.signal),
+        ]);
+        const ordered = order.length ? order.flatMap(category => photos.filter(photo => photo.category === category)) : photos;
         if (controller.signal.aborted) return;
-        onPhotos(photos);
-        setResult({ photos, status: "ready" });
+        onPhotos?.(ordered);
+        setResult({ photos: ordered, order, covers, status: "ready" });
       } catch {
         if (controller.signal.aborted) return;
-        onPhotos([]);
-        setResult({ photos: [], status: "error" });
+        onPhotos?.([]);
+        setResult({ photos: [], order: [], covers: [], status: "error" });
       }
     }
     load();
@@ -36,7 +39,7 @@ export default function usePublicPortfolio(onPhotos) {
   }, [attempt, onPhotos]);
 
   return { ...result, retry: () => {
-    setResult({ photos: [], status: "loading" });
+    setResult({ photos: [], order: [], covers: [], status: "loading" });
     setAttempt(value => value + 1);
   } };
 }

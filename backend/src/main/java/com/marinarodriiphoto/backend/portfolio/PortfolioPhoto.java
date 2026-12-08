@@ -1,5 +1,7 @@
 package com.marinarodriiphoto.backend.portfolio;
 
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -22,6 +24,19 @@ public class PortfolioPhoto {
 
     @Column(nullable = false)
     boolean published;
+
+    @Column(name = "category_cover", nullable = false)
+    boolean categoryCover;
+
+    @Column(name = "dedicated_cover", nullable = false)
+    boolean dedicatedCover;
+
+    @Column(name = "trashed_at")
+    Instant trashedAt;
+
+    boolean galleryPhoto() {
+        return !dedicatedCover && trashedAt == null;
+    }
 
     @Column(name = "original_filename", nullable = false, length = 255)
     String originalFilename;

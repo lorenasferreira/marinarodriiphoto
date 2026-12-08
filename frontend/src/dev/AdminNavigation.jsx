@@ -3,7 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 
 import { adminLinks } from "./adminCopy";
 
-export default function AdminNavigation({ collapsed, onToggle, session, onLogout, signingOut }) {
+export default function AdminNavigation({ session, onLogout, signingOut }) {
   const [open, setOpen] = useState(null);
   const [scrolledDown, setScrolledDown] = useState(false);
   const header = useRef(null);
@@ -57,11 +57,6 @@ export default function AdminNavigation({ collapsed, onToggle, session, onLogout
       <img src="/assets/images/ui/logo-black.png" alt="" />
       <span>Marina Rodrigues<small>Painel do estúdio</small></span>
     </Link>
-    <button className="admin-sidebar-toggle" type="button" aria-controls="admin-navigation"
-      aria-expanded={!collapsed} onClick={onToggle}>
-      <span aria-hidden="true">{collapsed ? "»" : "«"}</span>
-      <span className="admin-toggle-label">{collapsed ? "Abrir menu" : "Fechar menu"}</span>
-    </button>
     <div className="admin-mobile-controls">
       <button ref={accountTrigger} type="button" aria-label="Conta" aria-controls="admin-account"
         aria-expanded={open === "account"} onClick={() => setOpen(open === "account" ? null : "account")}>

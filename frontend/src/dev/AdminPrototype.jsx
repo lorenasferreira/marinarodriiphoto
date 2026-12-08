@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { portfolioTypes as categories } from "../pages/Category/portfolioData";
 import { adminLinks, categoryLabels } from "./adminCopy";
+import PortfolioTrash from "./PortfolioTrash";
 import PortfolioPhotoManager from "./PortfolioPhotoManager";
 import usePortfolioPhotos from "./usePortfolioPhotos";
 import AdminNavigation from "./AdminNavigation";
@@ -15,9 +16,12 @@ const ProjectSampleStatistics = import.meta.env.DEV
   ? lazy(() => import("./AdminProjectSamples").then(module => ({ default: module.ProjectSampleStatistics }))) : null;
 
 function Overview({ photos, status, changes }) {
+  const gallery = photos.filter(photo => !photo.dedicatedCover);
+  const active = gallery.filter(photo => !photo.trashedAt);
   const counts = [
-    [status === "ready" ? photos.length : "—", "Fotografias", "Portfólio comercial"],
-    [categories.length, "Categorias", "Coleções do portfólio"],
+    [active.filter(photo => photo.published).length, "Fotografias publicadas"],
+    [active.filter(photo => !photo.published).length, "Fotografias ocultas"],
+    [gallery.length - active.length, "Fotografias na lixeira"],
   ];
   return <>
     <div className="admin-section-heading">
@@ -25,8 +29,8 @@ function Overview({ photos, status, changes }) {
       <Link className="admin-primary" to="/admin/photos">Abrir biblioteca de fotos ↗</Link>
     </div>
     <div className="admin-statistics">
-      {counts.map(([value, label, note]) => <article key={label}>
-        <strong>{value}</strong><h2>{label}</h2><p>{note}</p>
+      {counts.map(([value, label]) => <article key={label}>
+        <strong>{status === "ready" ? value : "—"}</strong><h2>{label}</h2>
       </article>)}
       {import.meta.env.DEV && <Suspense fallback={null}><ProjectSampleStatistics /></Suspense>}
     </div>
@@ -35,12 +39,11 @@ function Overview({ photos, status, changes }) {
         <div className="admin-section-heading"><h2>Coleções</h2><Link to="/admin/photos">Gerenciar →</Link></div>
         {categories.map(category => <div className="admin-collection" key={category}>
           <span>{categoryLabels[category]}</span>
-          <span>{status === "ready" ? photos.filter(photo => photo.category === category).length : "—"}</span>
+          <span>{status === "ready" ? active.filter(photo => photo.category === category).length : "—"}</span>
         </div>)}
       </section>
       <section>
         <h2>Atividade desta sessão</h2>
-        <p className="admin-note">A lista mostra as alterações feitas nesta sessão do painel.</p>
         {changes.length
           ? <ol className="admin-history">{changes.map(change => <li key={change.id}><time>{change.time}</time>{change.message}</li>)}</ol>
           : <p>Nenhuma alteração nesta sessão.</p>}
@@ -53,14 +56,13 @@ export default function AdminPrototype({ session, onLogout, signingOut, sessionM
   const library = usePortfolioPhotos(onSessionExpired);
   const { photos, status } = library;
   const [changes, setChanges] = useState([]);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const record = message => {
     const change = { id: crypto.randomUUID(), message, time: new Date().toLocaleTimeString("pt-BR") };
     setChanges(current => [change, ...current].slice(0, 8));
   };
 
-  return <div className={`admin-shell admin-workspace${sidebarCollapsed ? " is-sidebar-collapsed" : ""}`}>
-    <AdminNavigation collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(value => !value)}
+  return <div className="admin-shell admin-workspace">
+    <AdminNavigation
       session={session} onLogout={onLogout} signingOut={signingOut} />
     <main className="admin-main">
       <div className="admin-session-bar">
@@ -68,10 +70,11 @@ export default function AdminPrototype({ session, onLogout, signingOut, sessionM
         <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? "Saindo…" : "Sair"}</button>
       </div>
       {sessionMessage && <p role="alert">{sessionMessage}</p>}
-      {import.meta.env.VITE_PUBLIC_PORTFOLIO_API !== "true" && <aside className="demo-notice"><strong>Portfólio comercial</strong><p>O portfólio público desta versão usa a galeria fixa. As alterações nas fotos ficam salvas no painel.</p></aside>}
+      {import.meta.env.VITE_PUBLIC_PORTFOLIO_API !== "true" && <aside className="demo-notice"><strong>Portfólio comercial</strong><p>Esta versão do site público usa as fotos da galeria original.</p></aside>}
       <Routes>
         <Route index element={<Overview photos={photos} status={status} changes={changes} />} />
         <Route path="photos" element={<PortfolioPhotoManager library={library} record={record} />} />
+        <Route path="trash" element={<PortfolioTrash library={library} record={record} />} />
         <Route path="password" element={<AdminPasswordForm onChanged={onPasswordChanged} onExpired={onSessionExpired} />} />
         {import.meta.env.DEV && <Route path="projects" element={<Suspense fallback={null}><ProjectSamples /></Suspense>} />}
         <Route path="*" element={<><h1>Página do painel não encontrada</h1><Link to="/admin">Voltar à visão geral</Link></>} />

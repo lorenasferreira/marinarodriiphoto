@@ -30,8 +30,26 @@ export function updatePortfolioPhoto(id, metadata, signal) {
   return putJson(`photos/${id}`, metadata, signal);
 }
 
-export function reorderPortfolioPhotos(category, photoIds, signal) {
-  return putJson(`photo-categories/${encodeURIComponent(category)}/order`, { photoIds }, signal);
+export function updateCategoryCover(category, photoId, signal) {
+  return putJson(`photo-categories/${encodeURIComponent(category)}/cover`, { photoId }, signal);
+}
+
+export function reorderPortfolioPhotos(category, photoIds, signal, previousPhotoIds) {
+  return putJson(`photo-categories/${encodeURIComponent(category)}/order`, { photoIds, previousPhotoIds }, signal);
+}
+
+export function saveCategoryOrder(categories, signal) {
+  return putJson("photo-categories/order", { categories }, signal);
+}
+
+export function uploadWorkspaceImage(path, file, signal) {
+  const body = new FormData();
+  body.append("file", file);
+  return save(path, "POST", { body }, signal);
+}
+
+export function changeWorkspacePhoto(path, signal, method = "POST") {
+  return save(path, method, {}, signal);
 }
 
 export function uploadPortfolioPhoto(file, { category, title, altText }, signal) {
@@ -44,7 +62,7 @@ export function uploadPortfolioPhoto(file, { category, title, altText }, signal)
 }
 
 export function categoryPhotos(photos, category) {
-  return photos.filter(photo => photo.category === category)
+  return photos.filter(photo => photo.category === category && !photo.trashedAt && !photo.dedicatedCover)
     .sort((a, b) => a.displayOrder - b.displayOrder || a.id - b.id);
 }
 

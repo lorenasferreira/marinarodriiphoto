@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { photoErrorMessage } from "./adminCopy.js";
+import { fetchPortfolioCategories } from "../pages/Portfolio/portfolioSource.js";
 import { loadPortfolioPhotos } from "./portfolioPhotoApi.js";
 
 export default function usePortfolioPhotos(onSessionExpired) {
   const [photos, setPhotos] = useState([]);
+  const [categoryOrder, setCategoryOrder] = useState([]);
   const [revision, setRevision] = useState(0);
   const [status, setStatus] = useState("loading");
   const [saving, setSaving] = useState(false);
@@ -12,9 +14,10 @@ export default function usePortfolioPhotos(onSessionExpired) {
 
   const refresh = useCallback(async (signal, failureMessage) => {
     try {
-      const rows = await loadPortfolioPhotos(signal);
+      const [rows, categories] = await Promise.all([loadPortfolioPhotos(signal), fetchPortfolioCategories(signal)]);
       if (signal.aborted) return false;
       setPhotos(rows);
+      setCategoryOrder(categories.order);
       setRevision(value => value + 1);
       setStatus("ready");
       return true;
@@ -72,7 +75,7 @@ export default function usePortfolioPhotos(onSessionExpired) {
       } else if (error.status === 409) {
         const refreshed = await refresh(signal, "A ordem não foi salva e não foi possível carregar a versão atual. Atualize a lista de fotos.");
         if (refreshed) setFeedback({ error: true, text: "A lista de fotos mudou. Confira a ordem atualizada e tente novamente." });
-      } else if ([400, 403, 404, 413, 415, 429].includes(error.status)) {
+      } else if ([400, 403, 404, 410, 413, 415, 429].includes(error.status)) {
         setFeedback({ error: true, text: photoErrorMessage(error) });
       } else {
         setStatus("error");
@@ -85,5 +88,5 @@ export default function usePortfolioPhotos(onSessionExpired) {
     }
   }
 
-  return { photos, revision, status, saving, feedback, reload, save };
+  return { photos, categoryOrder, revision, status, saving, feedback, reload, save };
 }

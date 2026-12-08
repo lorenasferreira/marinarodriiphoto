@@ -26,6 +26,9 @@ class PublicPortfolioController {
     private static final List<Integer> WIDTHS = List.of(320, 640, 960, 1440, 1920);
     private static final Map<String, Integer> VARIANTS = Map.of("320", 320, "640", 640, "960", 960, "1440", 1440, "1920", 1920);
     private static final String BUNDLED_PREFIX = "/assets/images/portfolio/";
+    private static final Map<String, String> DEFAULT_COVERS = Map.of(
+            "publicity", "publicity-01.webp", "events-bts", "bts-02.jpg",
+            "editorial-artistic", "editorial-01.jpg", "portraits", "portrait-01.jpg");
     private static final String THUMBNAIL_PREFIX = "/assets/images/portfolio-thumbnails/";
     private static final Pattern BUNDLED_PATH = Pattern.compile(
             BUNDLED_PREFIX + "(publicity|events-bts|editorial-artistic|portraits)/[A-Za-z0-9_-]+\\.[A-Za-z0-9]+");
@@ -43,7 +46,7 @@ class PublicPortfolioController {
     @GetMapping
     ResponseEntity<List<PublicPhoto>> list() {
         List<PublicPhoto> published = photos.findAllByPublishedTrue().stream()
-                .filter(photo -> photo.published && CATEGORIES.contains(photo.category))
+                .filter(photo -> photo.published && photo.galleryPhoto() && CATEGORIES.contains(photo.category))
                 .sorted(Comparator.comparingInt((PortfolioPhoto photo) -> CATEGORIES.indexOf(photo.category))
                         .thenComparingInt(photo -> photo.displayOrder).thenComparing(photo -> photo.id))
                 .map(PublicPortfolioController::toPublicPhoto)
@@ -63,7 +66,7 @@ class PublicPortfolioController {
             photoId = 0;
         }
         Optional<PortfolioPhoto> photo = width == null || photoId < 1 ? Optional.empty()
-                : photos.findByIdAndPublishedTrue(photoId).filter(row -> row.published && cloudinaryPhoto(row));
+                : photos.findByIdAndPublishedTrue(photoId).filter(row -> row.published && row.trashedAt == null && cloudinaryPhoto(row));
         if (photo.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).cacheControl(CacheControl.noStore()).build();
 
         try {
@@ -77,7 +80,7 @@ class PublicPortfolioController {
         }
     }
 
-    private static PublicPhoto toPublicPhoto(PortfolioPhoto photo) {
+    static PublicPhoto toPublicPhoto(PortfolioPhoto photo) {
         String imageUrl;
         String thumbnailUrl;
         List<Source> sources = List.of();
@@ -100,8 +103,10 @@ class PublicPortfolioController {
         } else {
             return null;
         }
+        String defaultPath = BUNDLED_PREFIX + photo.category + "/" + DEFAULT_COVERS.get(photo.category);
         return new PublicPhoto(photo.id, photo.category, photo.displayOrder, photo.width, photo.height,
-                photo.title, photo.altText, imageUrl, thumbnailUrl, sources);
+                photo.title, photo.altText, imageUrl, thumbnailUrl, sources, photo.categoryCover,
+                defaultPath.equals(photo.importSourcePath));
     }
 
     private static boolean cloudinaryPhoto(PortfolioPhoto photo) {
@@ -113,7 +118,7 @@ class PublicPortfolioController {
     }
 
     record PublicPhoto(long id, String category, int displayOrder, int width, int height, String title,
-                       String altText, String imageUrl, String thumbnailUrl, List<Source> sources) {}
+                       String altText, String imageUrl, String thumbnailUrl, List<Source> sources, boolean categoryCover, boolean defaultCategoryCover) {}
 
     record Source(int width, String url) {}
 }

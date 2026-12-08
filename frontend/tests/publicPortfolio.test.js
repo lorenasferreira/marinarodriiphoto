@@ -4,6 +4,8 @@ import test from "node:test";
 import { portfolioImages, portfolioTypes } from "../src/pages/Category/portfolioData.js";
 import { bundledPhotos, fetchPublicPortfolio, portfolioPhotoIndex, selectPortfolioPhotos } from "../src/pages/Portfolio/portfolioSource.js";
 
+import { categoryCover } from "../src/pages/Portfolio/categoryCovers.js";
+
 const apiPath = "/api/public/portfolio";
 const bundled = bundledPhotos[0];
 const fromBundle = { id: 1, category: bundled.category, width: bundled.width, height: bundled.height,
@@ -68,4 +70,41 @@ test("API outages are rejected without falling back to bundled photos", async t 
 test("admin or signed Cloudinary URLs from a misconfigured endpoint are rejected", async t => {
   respond(t, Response.json([{ ...fromCloud, imageUrl: "https://res.cloudinary.com/s--private--/original" }]));
   await assert.rejects(fetchPublicPortfolio(), /invalid public portfolio photograph/i);
+});
+
+test("Home covers preserve bundled defaults and follow selections independently of gallery order", async t => {
+  assert.match(categoryCover(bundledPhotos, "events-bts").src, /bts-02.jpg$/);
+  for (const category of portfolioTypes) assert.ok(categoryCover(bundledPhotos, category));
+  const defaultPortrait = bundledPhotos.find(photo => photo.src.endsWith("/portrait-01.jpg"));
+  const defaultRow = { ...fromBundle, id: 3, category: "portraits", imageUrl: defaultPortrait.src,
+    thumbnailUrl: defaultPortrait.thumbnail, width: defaultPortrait.width, height: defaultPortrait.height };
+  const otherRow = { ...fromCloud, id: 4, imageUrl: apiPath + "/4/media/1920",
+    thumbnailUrl: apiPath + "/4/media/320", sources: [] };
+  respond(t, Response.json([otherRow, defaultRow, { ...fromCloud, categoryCover: true }]));
+  const selected = await fetchPublicPortfolio();
+  assert.deepEqual(selectPortfolioPhotos(selected, "portraits").map(photo => photo.id), [4, 3, 2]);
+  assert.equal(categoryCover(selected, "portraits").src, fromCloud.imageUrl);
+  assert.equal(categoryCover(selected.slice(0, 2), "portraits").id, 3);
+  assert.equal(categoryCover(selected.slice(0, 1), "portraits").id, 4);
+  assert.equal(categoryCover([], "portraits"), undefined);
+});
+
+test("public gallery layout retains a portrait before a landscape", async () => {
+  const { galleryLayout } = await import("../src/data/galleryLayout.js");
+  const photos = [
+    { id: 1, width: 300, height: 400 },
+    { id: 2, width: 400, height: 300 },
+    { id: 3, width: 300, height: 400 },
+  ];
+  const result = galleryLayout(photos, true);
+  assert.deepEqual(result.map(item => item.image.id), [1, 2, 3]);
+  assert.deepEqual(result.map(item => item.placement), ["solo", "landscape", "solo"]);
+});
+
+test("replacing the image file of an implicit default keeps the same cover row", async t => {
+  const earlier = { ...fromCloud, id: 4, imageUrl: apiPath + "/4/media/1920",
+    thumbnailUrl: apiPath + "/4/media/320", sources: [] };
+  respond(t, Response.json([earlier, { ...fromCloud, defaultCategoryCover: true }]));
+  const photos = await fetchPublicPortfolio();
+  assert.equal(categoryCover(photos, "portraits").id, 2);
 });

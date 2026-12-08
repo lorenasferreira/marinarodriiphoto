@@ -16,6 +16,14 @@
 4. Verify the real HTTPS preview proxy before live activation. Check that the login cookie is host-only, Secure, HttpOnly, SameSite=Lax and scoped to `/`; login rotates the ID; logout clears it; idle expiry works; and no admin or API responses are shared by the CDN. Check that CSRF headers, JSON and multipart bodies, and API status codes survive the rewrites. Confirm pending users can only see the password-change screen and cannot list, upload, edit or reorder photos by API. Test publishing, hiding, ordering and media delivery with non-production data.
 5. Provision the two production accounts in the approved human-operated session. Enable the admin switch in production once verified. Verify Lorena's sign-in, Marina's password change and sign-in, and both accounts' logout. Then verify the read-only production feed and image URLs for all 89 photographs before enabling `VITE_PUBLIC_PORTFOLIO_API=true` in a separate release. Rebuilding with that flag off restores the bundled gallery. The gallery reports an API failure when the flag is on so an outage cannot silently show unpublished or stale edits from the static catalogue.
 
+## Portfolio workspace upgrade
+
+For an existing site, take a database backup, then apply pending Flyway migrations through V6 with the new release JAR. Use the same non-web command above with `--spring.flyway.target=6` and keep cleanup disabled for the migration. V5 adds the photo cover flag. V6 adds dedicated covers, trash timestamps, the category order and a persistent media cleanup queue. Existing accounts and portfolio rows retain their data.
+
+Release the backend before the frontend. The frontend now reads `/api/public/portfolio/categories` through the Vercel proxy. Confirm that both public portfolio endpoints are served without caching and that the admin’s multipart requests and CSRF headers reach the backend. Leave the API-backed portfolio enabled on a site already using managed visibility and ordering.
+
+Automatic cleanup runs in the backend service when `PORTFOLIO_CLEANUP_ENABLED=true`. Enable it on one continuously running Railway replica after testing the workflow in an isolated environment. It checks approximately hourly. An expired trash row and its media cleanup record are handled in a database transaction. Cloudinary cleanup is retried from the persistent queue, including after a restart. An asset still referenced by any commercial photograph or dedicated cover is skipped. Bundled files remain part of the frontend release assets. If the service is stopped or cleanup is disabled, restore still expires after 30 days and pending deletion waits for the next enabled run.
+
 ## First-time provisioning
 
 Run this yourself in a non-recorded interactive terminal, using the known Railway SSH host key and the verified production backend. Replace the destination placeholder with the linked backend service's current Railway SSH destination.
@@ -43,4 +51,4 @@ Verify the requester through a trusted channel and get approval for the specific
 
 ## Local development
 
-Start the backend from `backend/` using the ignored `.env`. Apply V4 once to a verified local schema using the non-web command above with the development profile and local credentials. Keep the migration disabled for subsequent normal startup. Vite shows the admin route in development, includes development sample controls, and proxies the APIs to loopback. Set `VITE_PUBLIC_PORTFOLIO_API=true` locally to test the API-backed gallery. Use `ADMIN_SESSION_COOKIE_SECURE=false` only if needed for local HTTP development.
+Start the backend from `backend/` using the ignored `.env`. Apply pending migrations through V6 once to a verified local schema using the non-web command above with the development profile and local credentials. Keep the migration disabled for subsequent normal startup. Vite shows the admin route in development, includes development sample controls, and proxies the APIs to loopback. Set `VITE_PUBLIC_PORTFOLIO_API=true` locally to test the API-backed gallery. Use `ADMIN_SESSION_COOKIE_SECURE=false` only if needed for local HTTP development.

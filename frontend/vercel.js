@@ -22,6 +22,7 @@ if (!backend && (env.VITE_ADMIN_ENABLED === "true" || env.VITE_PUBLIC_PORTFOLIO_
 const apiPaths = [
   "/api/admin/:path*",
   "/api/public/portfolio",
+  "/api/public/portfolio/categories",
   "/api/public/portfolio/:id/media/:variant",
 ];
 
