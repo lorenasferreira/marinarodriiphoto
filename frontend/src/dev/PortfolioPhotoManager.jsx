@@ -7,7 +7,7 @@ import CategoryCoverEditor from "./CategoryCoverEditor";
 import PortfolioPhotoTextFields from "./PortfolioPhotoTextFields";
 import PhotoPreview from "./PhotoPreview";
 import PortfolioPhotoUploadForm from "./PortfolioPhotoUploadForm";
-import { changeWorkspacePhoto, metadataForSave, movePhotoIds, uploadWorkspaceImage, reorderPortfolioPhotos, updatePortfolioPhoto, uploadPortfolioPhoto } from "./portfolioPhotoApi";
+import { changeWorkspacePhoto, metadataForSave, movePhotoIds, uploadWorkspaceImage, reorderPortfolioPhotos, updatePortfolioPhoto } from "./portfolioPhotoApi";
 
 function PhotoStatus({ published }) {
   return <small className="admin-photo-status">
@@ -18,7 +18,7 @@ function PhotoStatus({ published }) {
   </small>;
 }
 
-function PhotoEditor({ photo, photos, disabled, onSave, onMove, onVisibility, onReplace, onTrash }) {
+function PhotoEditor({ photo, photos, disabled, onSave, onMove, onVisibility, onReplace, onReplaceVerified, onTrash }) {
   const [draft, setDraft] = useState({
     category: photo.category, title: photo.title ?? "", altText: photo.altText ?? "", published: photo.published,
   });
@@ -61,7 +61,7 @@ function PhotoEditor({ photo, photos, disabled, onSave, onMove, onVisibility, on
         onClick={() => setReplacing(open => !open)}>Substituir imagem</button>
       <button type="button" disabled={disabled || edited || replacing} onClick={onTrash}>Mover para a lixeira</button>
     </div>
-    {replacing && <WorkspaceImageForm label="Confirmar substituição" disabled={disabled}
+    {replacing && <WorkspaceImageForm label="Confirmar substituição" path={`photos/${photo.id}/replacement`} disabled={disabled} onVerified={onReplaceVerified}
       onCancel={() => setReplacing(false)} onConfirm={onReplace}>
       <p className="admin-note">Depois de substituir a imagem, confira se o texto alternativo ainda descreve a fotografia.</p>
     </WorkspaceImageForm>}
@@ -71,7 +71,7 @@ function PhotoEditor({ photo, photos, disabled, onSave, onMove, onVisibility, on
 }
 
 export default function PortfolioPhotoManager({ library, record }) {
-  const { photos: allPhotos, categoryOrder, revision, status, saving, feedback, reload, save } = library;
+  const { photos: allPhotos, categoryOrder, revision, status, saving, uploading, feedback, reload, save, saveUpload, confirmUpload } = library;
   const photos = allPhotos.filter(item => !item.dedicatedCover && !item.trashedAt);
   const [workspace, setWorkspace] = useState("gallery");
   const [orderDirty, setOrderDirty] = useState(false);
@@ -85,7 +85,6 @@ export default function PortfolioPhotoManager({ library, record }) {
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState(null);
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const editorRef = useRef(null);
   const photo = photos.find(item => item.id === selected);
   const shown = photos.filter(item => (category === "all" || item.category === category)
@@ -108,11 +107,14 @@ export default function PortfolioPhotoManager({ library, record }) {
     }
   }
 
-  async function replace(file) {
-    if (await save(signal => uploadWorkspaceImage(`photos/${photo.id}/replacement`, file, signal),
-      "Imagem substituída. Confira o texto alternativo da fotografia.")) {
-      record(`Imagem substituída · ${photo.title || photo.originalFilename}`);
-    }
+  function saveImage(path, success, file, details, reference, signal, onDispatch, onSaved) {
+    return saveUpload(requestSignal => uploadWorkspaceImage(path, file, details, reference, requestSignal, onDispatch),
+      signal, onSaved, success, "Imagem salva. Use “Atualizar fotos” para carregar a lista novamente.");
+  }
+
+  async function replace(file, ...attempt) {
+    await saveImage(`photos/${photo.id}/replacement`, "Imagem substituída. Confira o texto alternativo da fotografia.", file, ...attempt);
+    record(`Imagem substituída · ${photo.title || photo.originalFilename}`);
   }
 
   async function trash() {
@@ -129,18 +131,12 @@ export default function PortfolioPhotoManager({ library, record }) {
     }
   }
 
-  async function upload(file, details) {
-    setUploading(true);
-    try {
-      if (await save(signal => uploadPortfolioPhoto(file, details, signal), "Foto enviada e salva como oculta.")) {
-        setUploadOpen(false);
-        if (category !== "all") setCategory(details.category);
-        setQuery("");
-        record(`Foto enviada como oculta: ${file.name}`);
-      }
-    } finally {
-      setUploading(false);
-    }
+  async function upload(file, details, ...attempt) {
+    await saveImage("photos", "Foto enviada e salva como oculta.", file, details, ...attempt);
+    setUploadOpen(false);
+    if (category !== "all") setCategory(details.category);
+    setQuery("");
+    record(`Foto enviada como oculta: ${file.name}`);
   }
 
   const photoCard = item => <button type="button" key={item.id} disabled={saving} aria-pressed={selected === item.id}
@@ -175,14 +171,14 @@ export default function PortfolioPhotoManager({ library, record }) {
           onClick={() => changeWorkspace(id)}>{label}</button>)}
     </nav>
     <div className="admin-feedback">
-      {saving && <p role="status">{uploading ? "Enviando foto…" : "Salvando alterações…"}</p>}
+      {saving && !uploading && <p role="status">Salvando alterações…</p>}
       {status === "loading" && <p role="status">Carregando fotos…</p>}
       {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>}
     </div>
     {status === "ready" && (workspace === "gallery" || workspace === "categories") &&
       <PortfolioOrdering key={workspace} photos={allPhotos} categoryOrder={categoryOrder} saving={saving} save={save}
         categoriesOnly={workspace === "categories"} setWorkspaceDirty={setOrderDirty} />}
-    {status === "ready" && workspace === "covers" && <CategoryCoverEditor photos={allPhotos} disabled={saving} save={save} />}
+    {status === "ready" && workspace === "covers" && <CategoryCoverEditor photos={allPhotos} disabled={saving} save={save} saveImage={saveImage} confirmUpload={confirmUpload} />}
     {workspace === "library" && <section aria-labelledby="admin-library-title">
     <div className="admin-section-heading">
       <h2 id="admin-library-title">Biblioteca de fotos</h2>
@@ -190,7 +186,10 @@ export default function PortfolioPhotoManager({ library, record }) {
         aria-expanded={uploadOpen} onClick={() => setUploadOpen(open => !open)}>Enviar foto</button>
     </div>
       {uploadOpen && <PortfolioPhotoUploadForm initialCategory={category === "all" ? portfolioTypes[0] : category}
-        disabled={saving || status !== "ready"} onUpload={upload} onCancel={() => setUploadOpen(false)} />}
+        disabled={saving || status !== "ready"} onConfirm={upload} onVerified={() => {
+          setUploadOpen(false);
+          confirmUpload("Foto enviada e salva como oculta.");
+        }} onCancel={() => setUploadOpen(false)} />}
       <div className="admin-toolbar">
         <label>Buscar fotos<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
         <label>Filtrar por categoria<select value={category} onChange={event => setCategory(event.target.value)}>
@@ -213,7 +212,7 @@ export default function PortfolioPhotoManager({ library, record }) {
       </div>
       <aside ref={editorRef} className="admin-metadata" tabIndex={0} aria-label="Detalhes da foto">
         {photo
-          ? <PhotoEditor key={`${photo.id}:${revision}`} photo={photo} photos={photos} disabled={saving || status !== "ready"} onSave={saveDetails} onMove={saveOrder} onVisibility={saveVisibility} onReplace={replace} onTrash={trash} />
+          ? <PhotoEditor key={`${photo.id}:${revision}`} photo={photo} photos={photos} disabled={saving || status !== "ready"} onSave={saveDetails} onMove={saveOrder} onVisibility={saveVisibility} onReplace={replace} onReplaceVerified={() => confirmUpload("Imagem substituída. Confira o texto alternativo da fotografia.")} onTrash={trash} />
           : <p>Selecione uma foto para ver ou editar os detalhes.</p>}
       </aside>
     </div>}

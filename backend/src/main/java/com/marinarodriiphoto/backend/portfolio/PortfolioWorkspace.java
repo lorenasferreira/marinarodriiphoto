@@ -39,7 +39,11 @@ class PortfolioWorkspace {
     }
 
     void replace(long id, MultipartFile file) {
-        upload(file, (rows, uploaded) -> {
+        replace(id, file, null);
+    }
+
+    void replace(long id, MultipartFile file, UUID reference) {
+        upload(file, reference, (rows, uploaded) -> {
             var photo = findGalleryPhoto(rows, id, false);
             enqueue(photo.cloudinaryPublicId, Duration.ZERO);
             applyFile(photo, uploaded);
@@ -47,8 +51,12 @@ class PortfolioWorkspace {
     }
 
     void uploadCover(String category, MultipartFile file) {
+        uploadCover(category, file, null);
+    }
+
+    void uploadCover(String category, MultipartFile file, UUID reference) {
         PortfolioPhotoService.requireCategory(category);
-        upload(file, (rows, uploaded) -> {
+        upload(file, reference, (rows, uploaded) -> {
             removeCover(rows, category);
             var photo = new PortfolioPhoto();
             photo.category = category;
@@ -100,12 +108,13 @@ class PortfolioWorkspace {
                 .findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Photograph not found."));
     }
 
-    private void upload(MultipartFile file, java.util.function.BiConsumer<List<PortfolioPhoto>, Uploaded> change) {
+    private void upload(MultipartFile file, UUID requestedReference, java.util.function.BiConsumer<List<PortfolioPhoto>, Uploaded> change) {
         if (!uploads.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many uploads.");
         try {
             var image = validator.validate(file);
-            UUID reference = UUID.randomUUID();
+            UUID reference = requestedReference == null ? UUID.randomUUID() : requestedReference;
             String publicId = CloudinaryPortfolioMedia.publicId(reference);
+            LoggerFactory.getLogger(PortfolioWorkspace.class).info("Workspace upload started. publicId={}", publicId);
             // Commit the recovery entry before contacting Cloudinary. It survives an interrupted upload.
             enqueue(publicId, Duration.ofHours(24));
             transaction.executeWithoutResult(status -> {

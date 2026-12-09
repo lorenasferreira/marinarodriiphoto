@@ -31,6 +31,8 @@ class DeploymentConfigurationTests {
             assertThat(env.getProperty("spring.flyway.create-schemas")).isEqualTo("false");
             assertThat(env.getProperty("spring.flyway.baseline-on-migrate")).isEqualTo("false");
             assertThat(env.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
+            assertThat(env.getProperty("spring.servlet.multipart.max-file-size")).isEqualTo("10MB");
+            assertThat(env.getProperty("spring.servlet.multipart.max-request-size")).isEqualTo("21MB");
             assertThat(env.getProperty("server.servlet.session.cookie.secure")).isEqualTo("true");
             assertThat(env.getProperty("server.forward-headers-strategy")).isEqualTo("none");
             assertThat(env.getProperty("spring.web.error.include-message")).isEqualTo("never");

@@ -42,23 +42,32 @@ export function saveCategoryOrder(categories, signal) {
   return putJson("photo-categories/order", { categories }, signal);
 }
 
-export function uploadWorkspaceImage(path, file, signal) {
+export function uploadWorkspaceImage(path, file, details, reference, signal, onDispatch) {
   const body = new FormData();
   body.append("file", file);
-  return save(path, "POST", { body }, signal);
+  if (reference) body.append("reference", reference);
+  for (const [key, value] of Object.entries(details)) body.append(key, value);
+  return save(path, "POST", { body, onDispatch }, signal);
 }
 
 export function changeWorkspacePhoto(path, signal, method = "POST") {
   return save(path, method, {}, signal);
 }
 
+export async function loadUploadLimits(signal) {
+  const response = await request("photos/upload-limits", { signal });
+  const limits = await response.json();
+  if (![limits.maxBytes, limits.maxSide, limits.maxPixels].every(value => Number.isSafeInteger(value) && value > 0)) {
+    throw new Error("Invalid upload limits");
+  }
+  return limits;
+}
+
 export function uploadPortfolioPhoto(file, { category, title, altText }, signal) {
-  const body = new FormData();
-  body.append("file", file);
-  body.append("category", category);
-  if (altText) body.append("altText", altText);
-  if (title?.trim()) body.append("title", title.trim());
-  return save("photos", "POST", { body }, signal);
+  const details = { category };
+  if (altText) details.altText = altText;
+  if (title?.trim()) details.title = title.trim();
+  return uploadWorkspaceImage("photos", file, details, null, signal);
 }
 
 export function categoryPhotos(photos, category) {

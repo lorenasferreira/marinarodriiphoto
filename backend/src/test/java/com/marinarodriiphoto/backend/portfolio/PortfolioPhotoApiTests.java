@@ -261,12 +261,22 @@ class PortfolioPhotoApiTests {
     }
 
     @Test
+    void reportsTheConfiguredUploadLimits() throws Exception {
+        mvc.perform(get(PHOTOS + "/upload-limits")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.maxBytes").value(1048576))
+                .andExpect(jsonPath("$.maxSide").value(10000))
+                .andExpect(jsonPath("$.maxPixels").value(25000000));
+    }
+
+    @Test
     void uploadsValidatedBytesAndAppendsAnUnpublishedDraftWithoutReorderingExistingPhotos() throws Exception {
+        var reference = "5f221b44-c5b3-49ad-aaf7-a51d16714218";
         mvc.perform(multipart(PHOTOS).file(new MockMultipartFile("file", "test.png", "application/octet-stream", png()))
-                        .param("category", "publicity").param("altText", "Studio image").param("title", " Window Light "))
+                        .param("category", "publicity").param("altText", "Studio image").param("title", " Window Light ")
+                        .param("reference", reference))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.cloudinaryAssetId").value("test-asset"))
-                .andExpect(jsonPath("$.cloudinaryPublicId").value(org.hamcrest.Matchers.startsWith("marinarodriiphoto/portfolio/")))
+                .andExpect(jsonPath("$.cloudinaryPublicId").value("marinarodriiphoto/portfolio/" + reference))
                 .andExpect(jsonPath("$.width").value(400))
                 .andExpect(jsonPath("$.height").value(200))
                 .andExpect(jsonPath("$.published").value(false))

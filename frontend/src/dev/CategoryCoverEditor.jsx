@@ -2,7 +2,7 @@ import { useState } from "react";
 import { portfolioTypes } from "../pages/Category/portfolioData";
 import { categoryCover } from "../pages/Portfolio/categoryCovers";
 import { categoryLabels } from "./adminCopy";
-import { categoryPhotos, changeWorkspacePhoto, updateCategoryCover, uploadWorkspaceImage } from "./portfolioPhotoApi";
+import { categoryPhotos, changeWorkspacePhoto, updateCategoryCover } from "./portfolioPhotoApi";
 
 import WorkspaceImageForm from "./WorkspaceImageForm";
 
@@ -13,7 +13,7 @@ function CoverPreview({ label, photo }) {
   </figure>;
 }
 
-export default function CategoryCoverEditor({ photos, disabled, save }) {
+export default function CategoryCoverEditor({ photos, disabled, save, saveImage, confirmUpload }) {
   const [category, setCategory] = useState(portfolioTypes[0]);
   const [photoId, setPhotoId] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -66,11 +66,13 @@ export default function CategoryCoverEditor({ photos, disabled, save }) {
       {custom && <button type="button" disabled={disabled || uploading} onClick={() =>
         save(signal => changeWorkspacePhoto(coverPath, signal, "DELETE"), "Imagem exclusiva removida.")}>Remover imagem exclusiva</button>}
     </div>
-    {uploading && <WorkspaceImageForm label="Salvar imagem exclusiva" disabled={disabled}
-      onCancel={() => setUploading(false)} onConfirm={async file => {
-        if (await save(signal => uploadWorkspaceImage(coverPath, file, signal), "Imagem exclusiva salva.")) setUploading(false);
-      }}>
-      <p className="admin-note">Esta imagem aparece na capa da categoria.</p>
-    </WorkspaceImageForm>}
+    {uploading && <WorkspaceImageForm label="Salvar imagem exclusiva" path={coverPath} disabled={disabled}
+      onCancel={() => setUploading(false)} onVerified={() => {
+        setUploading(false);
+        confirmUpload("Imagem da capa salva.");
+      }} onConfirm={async (...attempt) => {
+        await saveImage(coverPath, "Imagem da capa salva.", ...attempt);
+        setUploading(false);
+      }} />}
   </section>;
 }

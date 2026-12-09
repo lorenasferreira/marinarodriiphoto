@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadPortfolioPhotos, metadataForSave, movePhotoIds, reorderPortfolioPhotos, updatePortfolioPhoto, uploadPortfolioPhoto } from "../src/dev/portfolioPhotoApi.js";
+import { loadPortfolioPhotos, metadataForSave, movePhotoIds, reorderPortfolioPhotos, updatePortfolioPhoto, uploadPortfolioPhoto, uploadWorkspaceImage } from "../src/dev/portfolioPhotoApi.js";
 
 const photo = { id: 1, category: "publicity", displayOrder: 0, published: true };
 const hidden = { id: 2, category: "publicity", displayOrder: 1, published: false };
@@ -122,4 +122,31 @@ test("clearing the title sends null, and untitled uploads omit the title field",
     assert.equal(body.has("title"), false);
   }]]);
   await uploadPortfolioPhoto(new File(["fixture"], "DSC_0042.jpg"), { category: "publicity", title: "  " });
+});
+
+test("all workspace uploads send the recovery reference only on the CSRF-protected POST", async t => {
+  const file = new File(["fixture"], "photo.png", { type: "image/png" });
+  const reference = "5f221b44-c5b3-49ad-aaf7-a51d16714218";
+  const paths = ["photos", "photos/1/replacement", "photo-categories/portraits/cover"];
+  let dispatches = 0;
+  requests(t, paths.flatMap((path, index) => [
+    ["csrf", 200, token[2], () => assert.equal(dispatches, index)],
+    [path, 204, undefined, ({ method, headers, body }) => {
+      assert.equal(dispatches, index + 1);
+      assert.equal(method, "POST");
+      assert.equal(headers["X-CSRF-TOKEN"], "test-token");
+      assert.equal(body.get("file"), file);
+      assert.equal(body.get("reference"), reference);
+    }],
+  ]));
+  for (const path of paths) {
+    await uploadWorkspaceImage(path, file, {}, reference, undefined, () => dispatches++);
+  }
+});
+
+test("cancelling while obtaining CSRF never dispatches a multipart write", async t => {
+  const controller = new AbortController();
+  requests(t, [["csrf", 200, token[2], () => controller.abort()]]);
+  await assert.rejects(uploadWorkspaceImage("photos", new File(["fixture"], "photo.png"),
+    {}, "reference", controller.signal, () => assert.fail("unexpected dispatch")), { name: "AbortError" });
 });
