@@ -1,5 +1,7 @@
 package com.marinarodriiphoto.backend.portfolio;
 
+import java.util.UUID;
+
 import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,13 +19,15 @@ class PortfolioWorkspaceController {
     }
 
     @PostMapping(path = "/photos/{id}/replacement", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    void replace(@PathVariable @Positive long id, @RequestParam MultipartFile file) {
-        workspace.replace(id, file);
+    void replace(@PathVariable @Positive long id, @RequestParam MultipartFile file,
+                 @RequestParam(required = false) UUID reference) {
+        workspace.replace(id, file, reference);
     }
 
     @PostMapping(path = "/photo-categories/{category}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    void uploadCover(@PathVariable String category, @RequestParam MultipartFile file) {
-        workspace.uploadCover(category, file);
+    void uploadCover(@PathVariable String category, @RequestParam MultipartFile file,
+                     @RequestParam(required = false) UUID reference) {
+        workspace.uploadCover(category, file, reference);
     }
 
     @DeleteMapping("/photo-categories/{category}/cover")

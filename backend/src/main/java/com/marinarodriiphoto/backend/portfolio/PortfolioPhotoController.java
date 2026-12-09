@@ -3,6 +3,7 @@ package com.marinarodriiphoto.backend.portfolio;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -41,12 +42,18 @@ class PortfolioPhotoController {
         return service.list().stream().map(this::response).toList();
     }
 
+    @GetMapping("/photos/upload-limits")
+    PortfolioImageValidator.UploadLimits uploadLimits() {
+        return uploads.limits();
+    }
+
     @PostMapping(path = "/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     PhotoResponse upload(@RequestParam MultipartFile file, @RequestParam String category,
                          @RequestParam(required = false) String altText,
-                         @RequestParam(required = false) String title) {
-        return response(uploads.upload(file, category, altText, title));
+                         @RequestParam(required = false) String title,
+                         @RequestParam(required = false) UUID reference) {
+        return response(uploads.upload(file, category, altText, title, reference));
     }
 
     @PutMapping("/photos/{id}")

@@ -60,6 +60,6 @@ export default function PhotoPreview({ photo, onClose }) {
         srcSet={zoom === 1 && photo.responsiveUrls?.length ? photo.responsiveUrls.map(source => `${source.url} ${source.width}w`).join(", ") : undefined}
         sizes="90vw" alt={photo.altText || photo.originalFilename} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} />
     </div>
-    {photo.cloudinaryPublicId && <a href={photo.originalUrl} target="_blank" rel="noreferrer">Abrir arquivo original</a>}
+    {photo.cloudinaryPublicId && <a href={photo.originalUrl} target="_blank" rel="noreferrer">Abrir arquivo armazenado</a>}
   </dialog>;
 }

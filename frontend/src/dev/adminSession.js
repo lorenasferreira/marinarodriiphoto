@@ -36,12 +36,14 @@ export async function currentSession(signal) {
   }
 }
 
-export async function writeWithCsrf(path, method, { body, headers, signal } = {}) {
+export async function writeWithCsrf(path, method, { body, headers, signal, onDispatch } = {}) {
   const response = await request("csrf", { signal });
   const { headerName, token } = await response.json();
   if (typeof headerName !== "string" || !headerName || typeof token !== "string" || !token) {
     throw new Error("O servidor retornou dados incompletos de verificação.");
   }
+  signal?.throwIfAborted();
+  onDispatch?.();
   return request(path, { method, headers: { ...headers, [headerName]: token }, body, signal });
 }
 

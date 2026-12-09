@@ -47,7 +47,7 @@ Verify the requester through a trusted channel and get approval for the specific
 
 - Sessions and rate limits are in process. Keep one backend replica for this rollout. Restarts sign users out. The per-address limit may be shared behind the proxy; verify it before launch. A request already authorized and in progress when a credential changes can still finish.
 - The admin uses passwords and has no MFA or self-service recovery. The temporary password remains usable for the restricted session until it is changed or administratively reset, so coordinate the handoff and first sign-in promptly.
-- Keep the backend request-detail logging and API caching disabled. Verify the upstream upload size and timeout limits with the actual Vercel deployment before launch.
+- Keep the backend request-detail logging and API caching disabled. The upload UI reads the application limits from the authenticated backend for preflight validation. The production profile defaults to 10 MiB per file, matching the current Cloudinary account, and 21 MiB per multipart request. Vercel external rewrites have a documented 120-second origin response timeout. Verify the upload path with a 10 MiB photograph and multipart overhead in an isolated preview before advertising a numeric file-size limit in the admin.
 
 ## Local development
 

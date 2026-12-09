@@ -9,10 +9,11 @@ export default function usePortfolioPhotos(onSessionExpired) {
   const [revision, setRevision] = useState(0);
   const [status, setStatus] = useState("loading");
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const pending = useRef(null);
 
-  const refresh = useCallback(async (signal, failureMessage) => {
+  const refresh = useCallback(async (signal, failureMessage, notifyExpired = true) => {
     try {
       const [rows, categories] = await Promise.all([loadPortfolioPhotos(signal), fetchPortfolioCategories(signal)]);
       if (signal.aborted) return false;
@@ -22,8 +23,7 @@ export default function usePortfolioPhotos(onSessionExpired) {
       setStatus("ready");
       return true;
     } catch (error) {
-      if (signal.aborted) return false;
-      if (error.status === 401) onSessionExpired();
+      if (error.status === 401 && notifyExpired) onSessionExpired();
       else {
         setStatus("error");
         setFeedback({ error: true, text: failureMessage });
@@ -32,14 +32,16 @@ export default function usePortfolioPhotos(onSessionExpired) {
     }
   }, [onSessionExpired]);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (confirmation = null) => {
     if (pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
     setStatus("loading");
     setFeedback(null);
     try {
-      await refresh(controller.signal, "Não foi possível carregar as fotos. Confira se o servidor está funcionando e tente novamente.");
+      const refreshed = await refresh(AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        "Não foi possível carregar as fotos. Confira se o servidor está funcionando e tente novamente.");
+      if (refreshed && confirmation) setFeedback(confirmation);
     } finally {
       if (pending.current === controller) pending.current = null;
     }
@@ -88,5 +90,33 @@ export default function usePortfolioPhotos(onSessionExpired) {
     }
   }
 
-  return { photos, categoryOrder, revision, status, saving, feedback, reload, save };
+  async function saveUpload(write, signal, onSaved, successMessage, refreshMessage) {
+    if (pending.current || status !== "ready") throw Object.assign(new Error("Busy"), { status: 429 });
+    const controller = new AbortController();
+    pending.current = controller;
+    setSaving(true);
+    setUploading(true);
+    setFeedback(null);
+    try {
+      await write(AbortSignal.any([controller.signal, signal]));
+      onSaved();
+      const refreshed = await refresh(
+        AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]), refreshMessage, false,
+      );
+      if (refreshed) setFeedback({ text: successMessage });
+    } finally {
+      if (pending.current === controller) {
+        pending.current = null;
+        setSaving(false);
+        setUploading(false);
+      }
+    }
+  }
+
+  function confirmUpload(successMessage) {
+    // The verification already fetched the matching photo. Reload separately.
+    void reload({ text: successMessage });
+  }
+
+  return { photos, categoryOrder, revision, status, saving, uploading, feedback, reload, save, saveUpload, confirmUpload };
 }

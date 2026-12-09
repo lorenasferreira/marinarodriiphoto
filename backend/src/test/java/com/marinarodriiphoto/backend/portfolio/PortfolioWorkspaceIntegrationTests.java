@@ -7,6 +7,15 @@ import static org.mockito.Mockito.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.CookieManager;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.zip.CRC32;
 import java.time.Instant;
 import java.sql.Timestamp;
 import java.util.UUID;
@@ -18,16 +27,24 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "portfolio.upload.max-file-size=10MB", "spring.servlet.multipart.max-request-size=21MB",
+        "server.servlet.session.cookie.secure=false"
+})
 @EnabledIfEnvironmentVariable(named = "DEV_DB_URL",
         matches = "jdbc:mysql://(localhost|127[.]0[.]0[.]1):[0-9]+/marina_cover_qa([?].*)?")
 class PortfolioWorkspaceIntegrationTests {
+    @LocalServerPort int port;
+    @Autowired PasswordEncoder encoder;
     @Autowired JdbcTemplate jdbc;
     @Autowired PortfolioPhotoRepository photos;
     @Autowired PortfolioImageValidator validator;
@@ -127,6 +144,86 @@ class PortfolioWorkspaceIntegrationTests {
         } finally {
             jdbc.update("DELETE FROM portfolio_photos WHERE id IN (?, ?, ?)", keep, trash, retry);
         }
+    }
+
+    @Test
+    void servesTenMebibyteFilesAndRejectsOversizedMultipartInAllThreeFlows() throws Exception {
+        int maxBytes = 10 * 1024 * 1024;
+        byte[] atLimit = pngOfSize(maxBytes);
+        byte[] oversized = pngOfSize(maxBytes + 1);
+        String email = "upload-limit@example.test";
+        String password = "isolated-upload-fixture";
+        jdbc.update("INSERT INTO admin_accounts (email, password_hash) VALUES (?, ?)", email, encoder.encode(password));
+        long replacement = createPhoto(null);
+        var client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+        try {
+            var csrf = csrf(client);
+            var login = HttpRequest.newBuilder(adminUri("login"))
+                    .header(csrf[0], csrf[1])
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString("email=upload-limit%40example.test&password=" + password)).build();
+            assertEquals(204, client.send(login, HttpResponse.BodyHandlers.discarding()).statusCode());
+            csrf = csrf(client);
+
+            var paths = List.of("photos", "photos/" + replacement + "/replacement", "photo-categories/editorial-artistic/cover");
+            for (String path : paths) {
+                var response = multipart(client, path, csrf, oversized);
+                assertEquals(413, response.statusCode(), path);
+                assertTrue(response.body().contains("upload exceeds"), path);
+            }
+            verify(media, never()).upload(any(), any());
+
+            for (String path : paths) {
+                var response = multipart(client, path, csrf, atLimit);
+                assertEquals(path.equals("photos") ? 201 : 204, response.statusCode(), path + ": " + response.body());
+            }
+            verify(media, times(paths.size())).upload(eq(atLimit), any());
+        } finally {
+            jdbc.update("DELETE FROM portfolio_photos WHERE id = ? OR original_filename = 'upload-boundary.png'", replacement);
+            jdbc.update("DELETE FROM admin_accounts WHERE email = ?", email);
+        }
+    }
+
+    private URI adminUri(String path) {
+        return URI.create("http://127.0.0.1:" + port + "/api/admin/" + path);
+    }
+
+    private String[] csrf(HttpClient client) throws Exception {
+        var response = client.send(HttpRequest.newBuilder(adminUri("csrf")).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, response.statusCode());
+        var token = new JsonMapper().readTree(response.body());
+        return new String[]{token.get("headerName").asString(), token.get("token").asString()};
+    }
+
+    private HttpResponse<String> multipart(HttpClient client, String path, String[] csrf, byte[] image) throws Exception {
+        var boundary = "upload-fixture-" + UUID.randomUUID();
+        var body = new ByteArrayOutputStream();
+        for (String field : List.of("category", "title", "altText")) {
+            String value = field.equals("category") ? "publicity" : "Boundary test";
+            body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + field + "\"\r\n\r\n"
+                    + value + "\r\n").getBytes(StandardCharsets.US_ASCII));
+        }
+        body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"upload-boundary.png\"\r\n"
+                + "Content-Type: image/png\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+        body.write(image);
+        body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.US_ASCII));
+        var request = HttpRequest.newBuilder(adminUri(path)).header(csrf[0], csrf[1])
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray())).build();
+        return client.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static byte[] pngOfSize(int size) throws IOException {
+        byte[] original = png().getBytes();
+        int endChunk = original.length - 12;
+        byte[] chunkType = "npAD".getBytes(StandardCharsets.US_ASCII);
+        byte[] padding = new byte[size - original.length - 12];
+        var checksum = new CRC32();
+        checksum.update(chunkType);
+        checksum.update(padding);
+        return ByteBuffer.allocate(size).put(original, 0, endChunk)
+                .putInt(padding.length).put(chunkType).put(padding).putInt((int) checksum.getValue())
+                .put(original, endChunk, 12).array();
     }
 
     private PortfolioPhoto photo(long id) {

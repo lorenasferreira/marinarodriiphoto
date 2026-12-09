@@ -20,13 +20,17 @@ public class CloudinaryConfig {
     @Value("${cloudinary.api-secret}")
     private String apiSecret;
 
+    @Value("${portfolio.upload.cloudinary-timeout-seconds:90}")
+    private int timeoutSeconds;
+
     @Bean
     public Cloudinary cloudinary() {
-        Map<String, String> config = new HashMap<>();
+        Map<String, Object> config = new HashMap<>();
 
         config.put("cloud_name", cloudName);
         config.put("api_key", apiKey);
         config.put("api_secret", apiSecret);
+        config.put("timeout", timeoutSeconds);
 
         return new Cloudinary(config);
     }

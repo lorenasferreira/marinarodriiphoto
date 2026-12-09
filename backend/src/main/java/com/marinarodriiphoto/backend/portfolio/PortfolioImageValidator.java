@@ -28,6 +28,12 @@ class PortfolioImageValidator {
         this.maxBytes = DataSize.parse(maxSize).toBytes();
     }
 
+    UploadLimits limits() {
+        return new UploadLimits(maxBytes, MAX_SIDE, MAX_PIXELS);
+    }
+
+    record UploadLimits(long maxBytes, int maxSide, long maxPixels) {}
+
     Image validate(MultipartFile file) {
         if (file.isEmpty()) throw error(HttpStatus.BAD_REQUEST, "Select a nonempty photograph.");
         enforceSize(file.getSize());

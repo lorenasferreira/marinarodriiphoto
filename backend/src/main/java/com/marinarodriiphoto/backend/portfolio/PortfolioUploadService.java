@@ -25,7 +25,11 @@ class PortfolioUploadService {
         this.photos = photos;
     }
 
-    PortfolioPhoto upload(MultipartFile file, String category, String altText, String title) {
+    PortfolioImageValidator.UploadLimits limits() {
+        return validator.limits();
+    }
+
+    PortfolioPhoto upload(MultipartFile file, String category, String altText, String title, UUID reference) {
         PortfolioPhotoService.requireCategory(category);
         String normalizedTitle = PortfolioPhotoService.normalizeTitle(title);
         PortfolioPhotoService.requireMetadata(normalizedTitle, altText);
@@ -36,14 +40,14 @@ class PortfolioUploadService {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many uploads are running. Try again shortly.");
         }
         try {
-            return save(validator.validate(file), category, altText, normalizedTitle);
+            return save(validator.validate(file), category, altText, normalizedTitle,
+                    reference == null ? UUID.randomUUID() : reference);
         } finally {
             slots.release();
         }
     }
 
-    private PortfolioPhoto save(PortfolioImageValidator.Image image, String category, String altText, String title) {
-        UUID reference = UUID.randomUUID();
+    private PortfolioPhoto save(PortfolioImageValidator.Image image, String category, String altText, String title, UUID reference) {
         String expectedId = CloudinaryPortfolioMedia.publicId(reference);
         LOG.info("Portfolio upload started. publicId={}", expectedId);
         CloudinaryPortfolioMedia.Asset asset;
