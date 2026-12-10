@@ -33,6 +33,17 @@ const messages = {
   size: "O arquivo ultrapassa o limite de envio. Prepare uma versão menor ou escolha outra fotografia.",
 };
 const number = new Intl.NumberFormat("pt-BR");
+const fileSize = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+
+function formatSize(bytes) {
+  if (bytes < 1024) return `${number.format(bytes)} B`;
+  if (bytes < 1024 ** 2) return `${fileSize.format(bytes / 1024)} KiB`;
+  return `${fileSize.format(bytes / 1024 ** 2)} MiB`;
+}
+
+function formatDimensions(width, height) {
+  return `${number.format(width)} × ${number.format(height)} px`;
+}
 
 const checkTimeout = 15000;
 const preparationTimeout = 45000;
@@ -84,12 +95,13 @@ export default function WorkspaceImageForm({ label, path, disabled, onConfirm, o
     active.current = controller;
     setPhase("preparing");
     try {
-      const blob = await preparePortfolioImage(file, limits, signal, target);
+      const preparation = await preparePortfolioImage(file, limits, signal, target);
+      const blob = preparation?.blob;
       signal.throwIfAborted();
       const name = file.name.replace(/\.(jpe?g|png|webp)$/i, "");
       const prepared = blob ? new File([blob], `${name}.${blob.type === "image/png" ? "png" : "jpg"}`,
         { type: blob.type }) : file;
-      setSelection({ file: prepared, original: file, prepared: Boolean(blob), preview: URL.createObjectURL(prepared) });
+      setSelection({ file: prepared, original: file, preparation, preview: URL.createObjectURL(prepared) });
     } catch (error) {
       setSelectionError(error.name === "TimeoutError" ? "preparationTimeout"
         : error.name === "AbortError" ? "preparationStopped" : Object.hasOwn(messages, error.code) ? error.code : "preparation");
@@ -181,6 +193,8 @@ export default function WorkspaceImageForm({ label, path, disabled, onConfirm, o
   }
 
   const locked = disabled || Boolean(phase);
+  const preparation = selection?.preparation;
+  const resized = preparation && (preparation.originalWidth !== preparation.width || preparation.originalHeight !== preparation.height);
   return <form className="admin-photo-editor admin-upload-form" aria-label={label} onSubmit={submit}>
     <label className="admin-file-picker">
       <input type="file" accept={imageAccept} disabled={locked || !limits || Boolean(reference)}
@@ -189,8 +203,13 @@ export default function WorkspaceImageForm({ label, path, disabled, onConfirm, o
       <small>{selection?.file.name ?? "Nenhum arquivo selecionado"}</small>
     </label>
     <p className="admin-note" id={help}>Use JPG, PNG ou WebP sem animação. O painel ajusta fotos grandes quando necessário.</p>
-    {preview && <img src={preview} alt={selection.prepared ? "Prévia da fotografia preparada" : "Prévia da imagem selecionada"} />}
-    {selection?.prepared && <p className="admin-note">Fotografia preparada para o portfólio. O arquivo original permanece intacto.</p>}
+    {preview && <img src={preview} alt={preparation ? "Prévia da fotografia preparada para envio" : "Prévia da imagem selecionada"} />}
+    {preparation && <p className="admin-note" role="status">
+      Esta é a prévia da fotografia preparada para envio. O arquivo original permanece intacto.
+      <br />Tamanho original {formatSize(selection.original.size)} · Tamanho preparado {formatSize(selection.file.size)}
+      {resized && <><br />Dimensões originais {formatDimensions(preparation.originalWidth, preparation.originalHeight)}
+        {" · "}Dimensões preparadas {formatDimensions(preparation.width, preparation.height)}</>}
+    </p>}
     <fieldset disabled={locked} className="admin-upload-fields">{children}</fieldset>
     <div className="admin-upload-feedback">
       {(phase || (!limits && !message)) && <p role="status"><span className="admin-upload-spinner" aria-hidden="true" />

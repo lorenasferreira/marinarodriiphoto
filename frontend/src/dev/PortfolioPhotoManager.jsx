@@ -71,7 +71,7 @@ function PhotoEditor({ photo, photos, disabled, onSave, onMove, onVisibility, on
 }
 
 export default function PortfolioPhotoManager({ library, record }) {
-  const { photos: allPhotos, categoryOrder, revision, status, saving, uploading, feedback, reload, save, saveUpload, confirmUpload } = library;
+  const { photos: allPhotos, categoryOrders, revision, status, saving, uploading, feedback, reload, save, saveUpload, confirmUpload } = library;
   const photos = allPhotos.filter(item => !item.dedicatedCover && !item.trashedAt);
   const [workspace, setWorkspace] = useState("gallery");
   const [orderDirty, setOrderDirty] = useState(false);
@@ -176,7 +176,7 @@ export default function PortfolioPhotoManager({ library, record }) {
       {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>}
     </div>
     {status === "ready" && (workspace === "gallery" || workspace === "categories") &&
-      <PortfolioOrdering key={workspace} photos={allPhotos} categoryOrder={categoryOrder} saving={saving} save={save}
+      <PortfolioOrdering key={workspace} photos={allPhotos} categoryOrders={categoryOrders} saving={saving} save={save}
         categoriesOnly={workspace === "categories"} setWorkspaceDirty={setOrderDirty} />}
     {status === "ready" && workspace === "covers" && <CategoryCoverEditor photos={allPhotos} disabled={saving} save={save} saveImage={saveImage} confirmUpload={confirmUpload} />}
     {workspace === "library" && <section aria-labelledby="admin-library-title">

@@ -13,11 +13,11 @@ self.onmessage = async ({ data: { file, info, limits, target } }) => {
     return;
   }
   try {
-    const blob = needsPreparation(file, info, limits) || target !== undefined
+    const prepared = needsPreparation(file, info, limits) || target !== undefined
       ? await encodeImage(bitmap, info, limits, target ?? preparationTarget(limits),
         (width, height) => new OffscreenCanvas(width, height))
       : null;
-    self.postMessage({ blob });
+    self.postMessage({ prepared });
   } catch (error) {
     self.postMessage({ error: error.code ?? "preparation" });
   } finally {

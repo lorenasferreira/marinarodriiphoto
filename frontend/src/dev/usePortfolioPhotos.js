@@ -5,7 +5,7 @@ import { loadPortfolioPhotos } from "./portfolioPhotoApi.js";
 
 export default function usePortfolioPhotos(onSessionExpired) {
   const [photos, setPhotos] = useState([]);
-  const [categoryOrder, setCategoryOrder] = useState([]);
+  const [categoryOrders, setCategoryOrders] = useState(null);
   const [revision, setRevision] = useState(0);
   const [status, setStatus] = useState("loading");
   const [saving, setSaving] = useState(false);
@@ -18,7 +18,7 @@ export default function usePortfolioPhotos(onSessionExpired) {
       const [rows, categories] = await Promise.all([loadPortfolioPhotos(signal), fetchPortfolioCategories(signal)]);
       if (signal.aborted) return false;
       setPhotos(rows);
-      setCategoryOrder(categories.order);
+      setCategoryOrders({ home: categories.homeOrder, portfolio: categories.portfolioOrder });
       setRevision(value => value + 1);
       setStatus("ready");
       return true;
@@ -118,5 +118,5 @@ export default function usePortfolioPhotos(onSessionExpired) {
     void reload({ text: successMessage });
   }
 
-  return { photos, categoryOrder, revision, status, saving, uploading, feedback, reload, save, saveUpload, confirmUpload };
+  return { photos, categoryOrders, revision, status, saving, uploading, feedback, reload, save, saveUpload, confirmUpload };
 }

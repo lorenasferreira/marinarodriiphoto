@@ -30,12 +30,6 @@ The two `videos[].poster` paths use the dedicated playback posters supplied by M
 3. Run the frontend tests and ESLint, then build and serve the normal production output without the branch-preview variables. Verify the public index, detail routes, metadata, filters, and playback in all four languages. Verify that the draft route and media are excluded.
 4. Follow the existing Git and deployment workflow for approved release changes. The commercial portfolio importer is independent of the artistic release.
 
-## Client’s final artistic portfolio revision
+## Approved gallery layout
 
-Public galleries use two portraits per row on desktop and tablet, full-width landscapes, and a centered final portrait where a group has an odd number. Phones use a single column. All artistic project covers use the same viewport-based size limit, and Melanina pairs portraits within its gallery. The detail pages have a smaller gap below the header and zoom controls overlay the photograph in the lightbox. Curated sequences, Rosalía’s acts and exhibition editions retain their boundaries and order. The artistic listing and detail pages use the shared reduced-motion-aware scroll reveal. The same revision brings direct WhatsApp and Instagram links into the compact footer and centers the Google reviews button inside the review card.
-
-The Contact page uses larger photographs and a rounded WhatsApp form button. The footer shows copyright on the left and the developer credit on the right.
-
-The compact footer has a divider on pages with the same background and uses the header typography for the brand name. The public Portfolio adds a jump to the bottom of the page and shares the artistic lightbox zoom controls.
-
-The final footer places the brand and contact in two distinct blocks, with copyright and developer credit in a separate row. It keeps the direct contact links and the divider on pages that share its background.
+The approved galleries pair portraits on desktop and tablet, show landscapes at full width and center the last portrait when a group contains an odd number. Phones use one column. Covers use a shared viewport-based size limit. Preserve the curated photo sequences, Rosalía’s act boundaries and the exhibition editions. The listing and detail pages respect reduced-motion preferences, and the lightbox exposes zoom controls.

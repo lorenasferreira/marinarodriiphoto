@@ -65,7 +65,7 @@ function prepareWithWorker(file, info, limits, signal, target) {
     worker.onmessage = ({ data }) => {
       cleanup();
       if (data.error) reject(problem(data.error));
-      else resolve(data.blob);
+      else resolve(data.prepared);
     };
     worker.onerror = () => {
       cleanup();

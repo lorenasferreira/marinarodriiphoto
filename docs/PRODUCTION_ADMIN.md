@@ -3,26 +3,84 @@
 ## Configuration and rollout
 
 1. Use Railway's `backend/` root. Keep MySQL on private networking and verify the `production` profile, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and the backend-only `CLOUDINARY_*` variables. Set `RAILWAY_BACKEND_ORIGIN` in each Vercel environment that needs the proxy. The production backend is `https://marinarodriiphoto-production.up.railway.app`. The project configuration also accepts its Railway hostname without a scheme and adds HTTPS. The site redirects the apex to `https://www.marinarodriiphoto.com`; verify cookies and links at the final serving origin.
-2. Before starting the new backend, apply Flyway V4 through the approved release migration step. The current deployment has no configured pre-deploy command. Use the new release JAR, the verified private database and production profile, and scope Flyway to this one non-web process:
-
-   ```sh
-   java -jar target/backend-0.0.1-SNAPSHOT.jar \
-     --spring.main.web-application-type=none \
-     --spring.flyway.enabled=true --spring.flyway.target=4
-   ```
-
-   Confirm Flyway V1–V4 succeeded, the 89 published photos are still present, and the account table is in the expected state. Leave Flyway disabled for the regular server. V4 adds a password-change flag and credential version. Existing accounts keep their current passwords.
+2. Confirm Flyway V1–V6 succeeded in the target database. For a new environment or an environment behind V6, use the approved one-off migration procedure below. Leave Flyway disabled for the regular server.
 3. Use Vercel's `frontend/` project root and the programmatic `vercel.js` configuration. The rewrites proxy only admin API, public commercial portfolio and public portfolio media routes. Keep credentials in Railway. On the test deployment set `VITE_ADMIN_ENABLED=true` and leave `VITE_PUBLIC_PORTFOLIO_API=false`. Use an isolated backend for preview mutations and uploads. Keep both flags unset or false on other deployments unless explicitly needed.
 4. Verify the real HTTPS preview proxy before live activation. Check that the login cookie is host-only, Secure, HttpOnly, SameSite=Lax and scoped to `/`; login rotates the ID; logout clears it; idle expiry works; and no admin or API responses are shared by the CDN. Check that CSRF headers, JSON and multipart bodies, and API status codes survive the rewrites. Confirm pending users can only see the password-change screen and cannot list, upload, edit or reorder photos by API. Test publishing, hiding, ordering and media delivery with non-production data.
 5. Provision the two production accounts in the approved human-operated session. Enable the admin switch in production once verified. Verify Lorena's sign-in, Marina's password change and sign-in, and both accounts' logout. Then verify the read-only production feed and image URLs for all 89 photographs before enabling `VITE_PUBLIC_PORTFOLIO_API=true` in a separate release. Rebuilding with that flag off restores the bundled gallery. The gallery reports an API failure when the flag is on so an outage cannot silently show unpublished or stale edits from the static catalogue.
 
 ## Portfolio workspace upgrade
 
-For an existing site, take a database backup, then apply pending Flyway migrations through V6 with the new release JAR. Use the same non-web command above with `--spring.flyway.target=6` and keep cleanup disabled for the migration. V5 adds the photo cover flag. V6 adds dedicated covers, trash timestamps, the category order and a persistent media cleanup queue. Existing accounts and portfolio rows retain their data.
+Use an approved backup and a tested restore before upgrading an environment that still needs V1–V6. Apply pending migrations with the matching release JAR, the verified private database and the correct profile. Run this as a one-off non-web process with cleanup disabled.
 
-Release the backend before the frontend. The frontend now reads `/api/public/portfolio/categories` through the Vercel proxy. Confirm that both public portfolio endpoints are served without caching and that the admin’s multipart requests and CSRF headers reach the backend. Leave the API-backed portfolio enabled on a site already using managed visibility and ordering.
+```sh
+java -jar target/backend-0.0.1-SNAPSHOT.jar \
+  --spring.main.web-application-type=none \
+  --spring.flyway.enabled=true --spring.flyway.target=6
+```
 
-Automatic cleanup runs in the backend service when `PORTFOLIO_CLEANUP_ENABLED=true`. Enable it on one continuously running Railway replica after testing the workflow in an isolated environment. It checks approximately hourly. An expired trash row and its media cleanup record are handled in a database transaction. Cloudinary cleanup is retried from the persistent queue, including after a restart. An asset still referenced by any commercial photograph or dedicated cover is skipped. Bundled files remain part of the frontend release assets. If the service is stopped or cleanup is disabled, restore still expires after 30 days and pending deletion waits for the next enabled run.
+Verify the Flyway history and the expected accounts and photo counts after migration. V5 adds the photo cover flag. V6 adds dedicated covers, trash timestamps, the category order table and a persistent media cleanup queue.
+
+## Release and rollback for independent category orders
+
+This release uses the existing V6 schema. Row `1` in `portfolio_category_order` retains the legacy shared order. Rows `2` and `3` are created on the first save for Home and Portfolio respectively. A page without a saved order inherits the legacy order if present. With an empty legacy table, the defaults are **Editorial → Retratos → Publicidade → Bastidores** on Home and **Publicidade → Bastidores → Editorial → Retratos** on Portfolio. The photo order within each category is managed separately.
+
+1. Record the current healthy Railway and Vercel release IDs, the active feature flags, the successful Flyway version and the baseline public category orders. Verify a current database backup and its restore procedure. Leave `PORTFOLIO_CLEANUP_ENABLED=false`. Keep normal startup Flyway disabled and skip the migration command for this release.
+2. Build and test both artifacts against isolated MySQL and verify the Vercel HTTPS proxy in preview. Check login, logout, CSRF, multipart forwarding, non-cacheable API responses, all three upload forms and the two order editors. Save distinct orders, refresh both public pages, cancel a draft and check the other editor retains its draft.
+3. Pause category-order editing for the release window. Publish the backend first. Confirm `GET /api/public/portfolio/categories` returns `order`, `homeOrder`, `portfolioOrder` and `covers`. The old frontend continues to read `order`. Then publish the frontend with the existing production flags, including `VITE_ADMIN_ENABLED` and `VITE_PUBLIC_PORTFOLIO_API`. The new frontend can display the old API's order or defaults during rollback. Its scoped writes at `PUT /api/admin/category-orders/{page}` need the new backend and cannot update the legacy order.
+4. Check the public Home and Portfolio in PT, EN, ES and CA, the admin in Portuguese, the session through the HTTPS proxy, and both category-order sections. Check backend and proxy logs for failures. Resume editing after the smoke checks.
+5. To roll back, restore the previous frontend first and then the previous backend if needed. The old releases display the preserved shared order or their defaults. Leave the two saved rows in place so redeploying the new version restores those orders. Retain the API-backed gallery flag so managed visibility stays in effect. Use database restore only for a separate data-recovery incident, since a full restore can erase edits made after the backup.
+
+## Trash and Cloudinary cleanup
+
+Keep `PORTFOLIO_CLEANUP_ENABLED=false` until the validation and activation are approved. The job runs at startup and approximately hourly thereafter by default. It handles up to 100 expired rows and 100 due media entries per run. At 30 days, restore is blocked even if cleanup is disabled. An expired database row and its cleanup queue entry are processed in one transaction. The job checks all remaining photo and dedicated cover references, including hidden images and recoverable trash, before requesting Cloudinary deletion. Cloudinary failures are retried from the persistent queue, including after a restart. Bundled files stay in the frontend release assets.
+
+### Activation after release approval
+
+The isolated automated suite verified restore, expiry, reference protection, scheduler registration and retries with a simulated Cloudinary provider. A separate isolated run verified that the live scheduler removed an expired static database row and kept recent trash. **Real Cloudinary deletion will be verified on 11 January 2027**, after the normal retention window. No additional isolated Cloudinary deletion test or manual production deletion is planned for this release.
+
+The last read-only inventory on 10 December 2026 found only these six trashed rows and an empty media queue. Each asset had zero other database references. The owner approved their automatic removal after expiry.
+
+| Database ID | Photograph | Eligible from (UTC) | Cloudinary UUID under `marinarodriiphoto/portfolio/` |
+| --- | --- | --- | --- |
+| 91 | `fua_linkedin_profile-1.png` | 2027-01-08 12:02:14.422224 | `8db76a0f-0e05-4c5d-bb45-0423e448571b` |
+| 97 | `QA-upload-…-9.9.jpg` | 2027-01-08 13:01:09.413455 | `e2afabd7-f10d-4681-bf66-c29d25994a1b` |
+| 96 | `QA-upload-…-8.jpg` | 2027-01-08 13:01:10.359549 | `c5023217-fa12-44a0-9e96-c215329a81ef` |
+| 95 | `QA-upload-…-5.jpg` | 2027-01-08 13:01:11.522659 | `28e2ca32-e1c7-48e3-87ca-f60fe541cd0e` |
+| 94 | `QA-upload-…-4.jpg` | 2027-01-08 13:01:12.437979 | `6d7640bb-751f-40ae-a63c-7b5d07d017ee` |
+| 93 | `QA-upload-…-1.jpg` | 2027-01-08 13:01:13.368331 | `7e89853a-43ef-47b7-8dde-57db14555189` |
+
+1. Publish both artifacts and complete the production smoke checks with cleanup disabled. Record the current deployment IDs and verify the backup and restore procedure.
+2. Immediately before activation, repeat the read-only inventory below. Review all trashed rows and media queue entries, including future eligibility and references. Obtain approval for any unexpected records before proceeding. Keep the recorded trash dates.
+3. After the owner's activation approval, set `PORTFOLIO_CLEANUP_ENABLED=true` on the Railway production backend service and apply the variable change. Confirm that one replica is running the approved version with this flag. The first cycle runs at startup and subsequent cycles normally run about hourly. An item can remain visible in the trash until the first cycle after its expiry. The job applies the normal rule to the complete trash and media queue.
+4. Set the flag to `false` and restart the service to pause future cycles if needed. A restart cannot recover rows or assets already removed.
+
+Run this inventory using the verified production database in a read-only transaction.
+
+```sql
+SET SESSION time_zone = '+00:00';
+START TRANSACTION READ ONLY;
+SELECT p.id, p.original_filename, p.trashed_at,
+       p.trashed_at + INTERVAL 30 DAY AS eligible_utc,
+       p.cloudinary_public_id,
+       (SELECT COUNT(*) FROM portfolio_photos r
+        WHERE r.cloudinary_public_id = p.cloudinary_public_id AND r.id <> p.id) AS other_references
+FROM portfolio_photos p
+WHERE p.trashed_at IS NOT NULL
+ORDER BY p.trashed_at, p.id;
+
+SELECT q.public_id, q.eligible_at,
+       (SELECT COUNT(*) FROM portfolio_photos r
+        WHERE r.cloudinary_public_id = q.public_id) AS references_remaining
+FROM portfolio_media_cleanup q
+ORDER BY q.eligible_at, q.public_id;
+ROLLBACK;
+```
+
+### 11 January 2027 verification
+
+- **MySQL.** After the first successful scheduled cycle following the final eligibility time, query `portfolio_photos` by IDs `91, 93, 94, 95, 96, 97` and by the recorded public IDs. The expired rows should be absent. An entry still in `portfolio_media_cleanup` may be waiting for a retry. Check `eligible_at` and any remaining references in the inventory above.
+- **Cloudinary.** In the production Media Library or authenticated Admin API, look up each exact recorded public ID with resource type `image` and delivery type `authenticated`. Confirm absence at the provider. A failed or cached delivery URL alone does not prove deletion. Spot-check published, hidden and shared media and known bundled assets.
+- **Railway.** Confirm the approved service ran continuously across the cutoff. Filter logs for `Portfolio cleanup will retry` and the affected public ID. If Cloudinary fails or returns an unconfirmed result, the queue entry persists and becomes eligible again after approximately one hour, including after a restart. Confirm a later run by checking that the queue entry clears and the provider confirms absence. The routine emits no success log per deletion.
 
 ## First-time provisioning
 
@@ -52,3 +110,70 @@ Verify the requester through a trusted channel and get approval for the specific
 ## Local development
 
 Start the backend from `backend/` using the ignored `.env`. Apply pending migrations through V6 once to a verified local schema using the non-web command above with the development profile and local credentials. Keep the migration disabled for subsequent normal startup. Vite shows the admin route in development, includes development sample controls, and proxies the APIs to loopback. Set `VITE_PUBLIC_PORTFOLIO_API=true` locally to test the API-backed gallery. Use `ADMIN_SESSION_COOKIE_SECURE=false` only if needed for local HTTP development.
+
+## Recovery appendix for the bundled portfolio import
+
+Use this procedure for an approved initial import or recovery of missing bundled photographs. The current production release already has the bundled import. The backend needs V1–V3 already applied to the intended hosted MySQL schema, with the existing `production` profile and `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` configured. Keep MySQL private. The importer reads only the bundled photo manifest, writes only `portfolio_photos`, and leaves any matching rows as they are. It runs directly from the JAR without starting Spring or Flyway.
+
+### Prepare locally
+
+From the repository root, generate and validate the manifest against the bundled originals and thumbnails. Keep the JSON outside the repository.
+
+```sh
+node frontend/scripts/preview-portfolio-import.js > /tmp/marina-portfolio-manifest.json
+shasum -a 256 /tmp/marina-portfolio-manifest.json
+```
+
+Expect 89 photos, with 6 publicity, 6 events-bts, 51 editorial-artistic, and 26 portraits. This manifest contains no database export or test Cloudinary upload.
+
+### Transfer to the Railway backend container
+
+Use the backend service's public service domain or the **service instance ID**, plus an SSH key registered with Railway. Railway documents SFTP-backed OpenSSH `scp` for file transfers. On older OpenSSH clients that default to the legacy protocol, use `scp -s`. Use the same running instance for transfer and execution. Container files are temporary and may disappear on redeploy. [Railway SSH and SCP](https://docs.railway.com/cli/ssh)
+
+On your local machine, replace the placeholder with the value for the intended backend instance:
+
+```sh
+RAILWAY_SSH_TARGET='<backend-domain-or-instance-id>@ssh.railway.com'
+RAILWAY_IMPORT_DIR=$(ssh "$RAILWAY_SSH_TARGET" 'umask 077; mktemp -d /tmp/marina-portfolio.XXXXXX') &&
+  test -n "$RAILWAY_IMPORT_DIR" &&
+  scp /tmp/marina-portfolio-manifest.json "$RAILWAY_SSH_TARGET:$RAILWAY_IMPORT_DIR/manifest.json" &&
+  ssh "$RAILWAY_SSH_TARGET" "sha256sum '$RAILWAY_IMPORT_DIR/manifest.json'"
+```
+
+Compare the remote SHA-256 with the local one before continuing. Use `ssh -t` for apply so Java has an interactive console for confirmation. The examples use Railpack's application directory `/app`. If the confirmed backend image uses a different working directory, use the directory containing the packaged `target/backend-0.0.1-SNAPSHOT.jar`.
+
+### Dry run
+
+From your local terminal, run the Java command inside the backend container:
+
+```sh
+ssh "$RAILWAY_SSH_TARGET" "cd /app && java \
+  -Dloader.main=com.marinarodriiphoto.backend.tools.ImportHostedPortfolio \
+  -cp target/backend-0.0.1-SNAPSHOT.jar \
+  org.springframework.boot.loader.launch.PropertiesLauncher \
+  --dry-run '$RAILWAY_IMPORT_DIR/manifest.json'"
+```
+
+Review the schema name and counts. An empty photo table should produce `Expected inserts: 89 | Skips: 0 | Conflicts: 0` and `No rows written.` The command uses a read-only transaction and verifies the authenticated schema and account, migration history, InnoDB, and the source-path unique index. If there are conflicts or unexpected counts, stop and investigate.
+
+### Apply and verify
+
+After approval to write to the verified hosted schema, run:
+
+```sh
+ssh -t "$RAILWAY_SSH_TARGET" "cd /app && java \
+  -Dloader.main=com.marinarodriiphoto.backend.tools.ImportHostedPortfolio \
+  -cp target/backend-0.0.1-SNAPSHOT.jar \
+  org.springframework.boot.loader.launch.PropertiesLauncher \
+  --apply '$RAILWAY_IMPORT_DIR/manifest.json'"
+```
+
+Apply repeats the preview. Type the exact `IMPORT <schema>` prompt only if the counts are expected. It locks and rechecks the plan in a serializable transaction before inserting the missing photos as published. If the plan changes, a conflict appears, or the database rejects the batch, the transaction rolls back.
+
+Repeat the dry-run command. Expect `Expected inserts: 0 | Skips: 89 | Conflicts: 0` and `No rows written.` When ready, use the authenticated admin photo list to confirm the category counts and initial visibility. If the apply connection drops or the commit result is unclear, run dry-run to confirm the state before retrying.
+
+Remove only the transferred JSON and its temporary directory after verification:
+
+```sh
+ssh "$RAILWAY_SSH_TARGET" "rm -- '$RAILWAY_IMPORT_DIR/manifest.json' && rmdir -- '$RAILWAY_IMPORT_DIR'"
+```

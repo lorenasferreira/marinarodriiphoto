@@ -14,12 +14,12 @@ const desktopImages = [
   "/assets/images/hero-desktop/hero-05.jpg",
 ];
 
-const selectedWorks = [
-  { type: "editorial-artistic", label: "editorial" },
-  { type: "portraits", label: "portrait" },
-  { type: "publicity", label: "publicity" },
-  { type: "events-bts", label: "bts" },
-];
+const workLabels = {
+  "editorial-artistic": "editorial",
+  portraits: "portrait",
+  publicity: "publicity",
+  "events-bts": "bts",
+};
 
 const mobileImages = [
   "/assets/images/hero-mobile/hero-01.jpg",
@@ -35,8 +35,8 @@ function Home() {
   const { t } = useTranslation();
   const root = useRef(null);
   useScrollReveal(root);
-  const { photos, order, covers } = usePublicPortfolio();
-  const works = order.length ? order.map(category => selectedWorks.find(work => work.type === category)) : selectedWorks;
+  const { photos, homeOrder, covers } = usePublicPortfolio();
+  const works = homeOrder.map(type => ({ type, label: workLabels[type] }));
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [currentIndex, setCurrentIndex] = useState(0);

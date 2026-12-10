@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AdminPrototype from "./AdminPrototype";
 import AdminPasswordForm from "./AdminPasswordForm";
@@ -13,6 +13,9 @@ export default function AdminGate() {
   const [status, setStatus] = useState("checking");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const loginPending = useRef(false);
+  const focusAfterLogin = useRef(false);
+  const sessionMain = useRef(null);
   const signedInEmail = session?.email;
   const passwordChanged = () => {
     setSession(null);
@@ -63,18 +66,31 @@ export default function AdminGate() {
     };
   }, [signedInEmail, endSession]);
 
+  useLayoutEffect(() => {
+    if (!session || !focusAfterLogin.current) return;
+    focusAfterLogin.current = false;
+    sessionMain.current?.focus({ preventScroll: true });
+  }, [session]);
+
   async function handleLogin(event) {
     event.preventDefault();
+    if (loginPending.current) return;
+    loginPending.current = true;
     const form = event.currentTarget;
     const credentials = new FormData(form);
-    form.elements.password.value = "";
     setBusy(true);
     setMessage("");
     try {
-      setSession(await signIn(credentials.get("email"), credentials.get("password")));
+      const active = await signIn(credentials.get("email"), credentials.get("password"));
+      const focused = document.activeElement;
+      if (form.contains(focused)) focused.blur();
+      focusAfterLogin.current = true;
+      setSession(active);
     } catch (error) {
+      form.elements.password.value = "";
       setMessage(error.message);
     } finally {
+      loginPending.current = false;
       setBusy(false);
     }
   }
@@ -93,7 +109,7 @@ export default function AdminGate() {
   }
 
   if (session?.passwordChangeRequired) {
-    return <main className="admin-shell admin-login">
+    return <main ref={sessionMain} tabIndex={-1} className="admin-shell admin-login">
       <section className="admin-login-panel">
         <AdminPasswordForm required onChanged={passwordChanged} onExpired={endSession} />
         {message && <p role="alert">{message}</p>}
@@ -103,7 +119,7 @@ export default function AdminGate() {
   }
 
   if (session) {
-    return <AdminPrototype key={session.email} session={session} onLogout={handleLogout} signingOut={busy}
+    return <AdminPrototype key={session.email} mainRef={sessionMain} session={session} onLogout={handleLogout} signingOut={busy}
       sessionMessage={message} onSessionExpired={endSession} onPasswordChanged={passwordChanged} />;
   }
 
@@ -119,14 +135,14 @@ export default function AdminGate() {
             setCheck(previous => previous + 1);
           }}>Tentar novamente</button>
         </>}
-        {status === "ready" && <form onSubmit={handleLogin}>
+        {status === "ready" && <form method="post" onSubmit={handleLogin}>
           <label>E-mail<input name="email" type="email" autoComplete="username" required onInput={clearValidation}
             onInvalid={event => event.currentTarget.setCustomValidity(event.currentTarget.validity.valueMissing
               ? "Informe seu e-mail." : "Informe um e-mail válido.")} /></label>
           <label>Senha<input name="password" type="password" autoComplete="current-password" required onInput={clearValidation}
             onInvalid={event => event.currentTarget.setCustomValidity("Informe sua senha.")} /></label>
           {message && <p role="alert">{message}</p>}
-          <button className="admin-primary" disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
+          <button type="submit" className="admin-primary" disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
         </form>}
         <Link to="/">Voltar ao site</Link>
       </section>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { statSync } from "node:fs";
 import test from "node:test";
 import { portfolioImages, portfolioTypes } from "../src/pages/Category/portfolioData.js";
-import { bundledPhotos, fetchPublicPortfolio, portfolioPhotoIndex, selectPortfolioPhotos } from "../src/pages/Portfolio/portfolioSource.js";
+import { bundledPhotos, fetchPortfolioCategories, fetchPublicPortfolio, portfolioPhotoIndex, selectPortfolioPhotos } from "../src/pages/Portfolio/portfolioSource.js";
 
 import { categoryCover } from "../src/pages/Portfolio/categoryCovers.js";
 
@@ -107,4 +107,20 @@ test("replacing the image file of an implicit default keeps the same cover row",
   respond(t, Response.json([earlier, { ...fromCloud, defaultCategoryCover: true }]));
   const photos = await fetchPublicPortfolio();
   assert.equal(categoryCover(photos, "portraits").id, 2);
+});
+
+test("category orders independently fall back to the live page defaults or the legacy API", async t => {
+  const home = ["editorial-artistic", "portraits", "publicity", "events-bts"];
+  const portfolio = ["publicity", "events-bts", "editorial-artistic", "portraits"];
+  const legacy = ["portraits", "publicity", "events-bts", "editorial-artistic"];
+  let response = { order: [], covers: [] };
+  t.mock.method(globalThis, "fetch", async () => Response.json(response));
+
+  assert.deepEqual(await fetchPortfolioCategories(), { homeOrder: home, portfolioOrder: portfolio, covers: [] });
+  response = { order: legacy, covers: [] };
+  assert.deepEqual(await fetchPortfolioCategories(), { homeOrder: legacy, portfolioOrder: legacy, covers: [] });
+  response = { order: legacy, homeOrder: home, portfolioOrder: [], covers: [] };
+  assert.deepEqual(await fetchPortfolioCategories(), { homeOrder: home, portfolioOrder: portfolio, covers: [] });
+  response.portfolioOrder = ["portraits", "portraits", "publicity", "events-bts"];
+  await assert.rejects(fetchPortfolioCategories(), /Invalid Portfolio category order/);
 });

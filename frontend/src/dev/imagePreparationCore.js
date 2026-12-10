@@ -121,7 +121,9 @@ export async function encodeImage(image, info, limits, target, createCanvas, sig
     }
     signal?.throwIfAborted();
     if (!blob?.size || blob.type !== type) throw problem("preparation");
-    if (blob.size <= target) return blob;
+    if (blob.size <= target) return {
+      blob, originalWidth: width, originalHeight: height, width: w, height: h,
+    };
     scale *= Math.min(0.88, 0.95 * Math.sqrt(target / blob.size));
     if (Math.max(width, height) * scale < 640) break;
   }

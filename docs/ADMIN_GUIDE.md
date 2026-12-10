@@ -1,6 +1,19 @@
-# Commercial Portfolio uploads
+# Commercial portfolio admin
 
-The development admin uploads one still JPEG, PNG or WebP at a time. Uploads enter the Portfolio database as unpublished. The public Portfolio continues to use its static manifest.
+The Portuguese studio workspace is at `/admin`. The public site supports Portuguese, English, Spanish and Catalan. Artistic Projects releases are maintained in the source catalogue.
+
+| Workspace | Administration |
+| --- | --- |
+| Sessão | Sign in, sign out and change the password. A temporary password must be changed before editing the portfolio. |
+| Galeria e ordem | Reorder published photographs within their own category. This determines the gallery sequence within each category. |
+| Capas das categorias | Select a published photograph as the cover or upload a dedicated image. A dedicated cover can appear on the public site without appearing in the gallery. |
+| Ordem das categorias | Arrange the Home and Portfolio covers independently. Each section has its own Save and Cancel buttons. Use drag on mouse or touch, the move buttons, or the numeric position field. |
+| Biblioteca de fotos | Upload an initially hidden photograph, update photo details, replace the image, publish, hide or send it to trash. |
+| Lixeira | Restore a photograph within 30 days. Permanent removal runs on the backend when the cleanup flag is enabled. |
+
+## Uploads and visibility
+
+The admin uploads one still JPEG, PNG or WebP at a time. New gallery photographs enter the database as unpublished. The API-backed public Portfolio shows published photographs when `VITE_PUBLIC_PORTFOLIO_API=true`. Other builds use the bundled catalogue.
 
 ## Local configuration
 
@@ -8,22 +21,24 @@ Keep `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` i
 
 `PORTFOLIO_UPLOAD_MAX_FILE_SIZE` defaults to `20MB` locally and `10MB` (10 MiB) under the production profile. The production default matches the Cloudinary Free account. Configure a matching file limit when using a local Cloudinary account with a smaller allowance. `PORTFOLIO_UPLOAD_MAX_REQUEST_SIZE` defaults to `21MB` to allow multipart overhead. Keep the request limit above the file limit. Images are capped at 25 megapixels and 10,000 pixels per side. A single backend process runs up to two Portfolio uploads concurrently.
 
-The original is uploaded without an incoming transformation. The API returns signed original and derivative URLs, with `f_auto,q_auto` and a finite range of widths up to 1920 pixels. Signed delivery URLs can be shared by someone who receives them. Keep them in the admin, and treat the original as potentially containing camera metadata. Storage, on-demand transformations and delivery bandwidth count toward the Cloudinary plan.
+The selected file, whether original or prepared in the browser, is uploaded without a Cloudinary incoming transformation. The API returns signed original and derivative URLs, with `f_auto,q_auto` and a finite range of widths up to 1920 pixels. Signed delivery URLs can be shared by someone who receives them. Keep them in the admin, and treat the original as potentially containing camera metadata. Storage, on-demand transformations and delivery bandwidth count toward the Cloudinary plan.
 
 ## Browser preparation
 
 The admin sends still JPG, PNG and WebP originals unchanged when they fit the upload limits. For larger images, it prepares one copy in a worker, shows that copy before submission and leaves the local original intact. The copy uses the EXIF orientation, proportional sizing and an sRGB canvas. Opaque images use JPEG at browser quality 0.94. Images with transparency use PNG. The prepared canvas is capped at 16 megapixels, then reduced proportionally as needed for the byte budget. Source guards are 64 MiB and 50 megapixels. Browsers without worker canvas prepare up to 12 megapixels on the main thread.
 
-The preparation target is the smaller of 8 MiB and 80% of the configured file limit. This leaves headroom against the known Cloudinary and application limits. The Vercel multipart ceiling remains to be measured through an isolated backend. After an explicit HTTP 413, the admin can prepare a smaller copy from the original and review it before retrying. Cloudinary still produces its normal delivery variants from the file received.
+The preparation target is the smaller of 8 MiB and 80% of the configured file limit. This leaves headroom against the known Cloudinary and application limits. After an explicit HTTP 413, the admin can prepare a smaller copy from the original and review it before retrying. Cloudinary still produces its normal delivery variants from the file received.
+
+Adding a photo, replacing a photo and uploading an exclusive category cover share the same form. When the browser prepares a file, the form shows the preview of the exact file selected for upload, the original and prepared file sizes, and both pixel dimensions when the image is resized. The original on the device stays intact. If an HTTP 413 requires preparing a smaller version, the preview and figures update together. The existing verification reference remains available whenever the result of a dispatched upload is uncertain.
 
 ## Reconcile an uncertain upload
 
-A provider error, database save error or interrupted backend process can leave a Cloudinary asset without a confirmed MySQL row. The backend logs the predicted public ID before uploading. For new photographs, a database save failure after Cloudinary confirms the asset also logs its asset ID. The UI retains the attempt reference after cancellation, timeouts and other unconfirmed responses. “Check upload” matches that reference against saved rows. An absent row leaves the retry guarded because the server may still be processing the request.
+A provider error, database save error or interrupted backend process can leave a Cloudinary asset without a confirmed MySQL row. The backend logs the predicted public ID before uploading. For new photographs, a database save failure after Cloudinary confirms the asset also logs its asset ID. The UI retains the attempt reference after cancellation, timeouts and other unconfirmed responses. **Verificar envio** matches that reference against saved rows. An absent row leaves the retry guarded because the server may still be processing the request.
 
 1. Pause retries and find the matching `marinarodriiphoto/portfolio/<reference>` in the local backend logs. If the browser lost the response, use the attempt's timestamp to identify its public ID. Wait for any in-flight upload or database transaction to finish.
 2. Verify the Cloudinary product environment, exact public ID, authenticated delivery type, creation timestamp and asset ID in Media Library. Stop if the asset cannot be attributed to the failed attempt.
 3. Query `marinarodriiphoto_dev.portfolio_photos` with a read-only connection for that exact `cloudinary_public_id` **or** `cloudinary_asset_id`. If either matches a row, preserve the asset and reload the admin. If neither matches, record the orphan's IDs and have the Cloudinary account owner review removal of that exact asset in Media Library.
-4. Retry only after reconciliation. Each retry creates a different UUID. Media cleanup remains disabled for this change.
+4. Retry only after reconciliation. Each retry creates a different UUID. See the [production admin guide](PRODUCTION_ADMIN.md) for operation of the cleanup queue.
 
 ## Photo names and accessibility
 
@@ -36,30 +51,4 @@ A provider error, database save error or interrupted backend process can leave a
 
 Flyway V3 adds only the nullable `portfolio_photos.title` column. It does not backfill titles. Multipart uploads may include `title`. Metadata updates preserve the existing title when the JSON field is omitted. An explicit `null` or blank string clears it.
 
-### Apply V3 in development after approval
-
-Use the existing MAMP instance on port 8889. Confirm the ignored backend configuration targets `marinarodriiphoto_dev` as `marina_dev`. Stop the local backend so no edits are in flight, make a development backup, and record the current row counts and successful migration versions with a read-only query.
-
-```sh
-mysql --protocol=TCP -h 127.0.0.1 -P 8889 -u marina_dev -p \
-  --database=marinarodriiphoto_dev \
-  --execute='SELECT DATABASE(), CURRENT_USER(); SELECT COUNT(*) AS photos, COUNT(import_source_path) AS bundled FROM portfolio_photos; SELECT version, success FROM flyway_schema_history ORDER BY installed_rank;'
-```
-
-From `backend/`, package the updated backend and enable Flyway only for the one non-web process.
-
-```sh
-mvn -o -DskipTests package
-DEV_FLYWAY_ENABLED=true java -jar target/backend-0.0.1-SNAPSHOT.jar \
-  --spring.main.web-application-type=none --spring.flyway.target=3
-```
-
-Repeat the preflight query to confirm the counts match and V3 is successful. Before restarting the web backend, verify the new column is nullable and no titles were backfilled.
-
-```sh
-mysql --protocol=TCP -h 127.0.0.1 -P 8889 -u marina_dev -p \
-  --database=marinarodriiphoto_dev \
-  --execute="SHOW COLUMNS FROM portfolio_photos LIKE 'title'; SELECT COUNT(title) AS titled FROM portfolio_photos;"
-```
-
-Expect `varchar(160)`, nullable, and zero titled rows. Restart the web backend and frontend with Flyway disabled.
+For the current schema and local database setup, follow the [production admin guide](PRODUCTION_ADMIN.md#local-development).

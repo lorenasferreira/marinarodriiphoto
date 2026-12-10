@@ -30,6 +30,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -38,7 +39,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "portfolio.upload.max-file-size=10MB", "spring.servlet.multipart.max-request-size=21MB",
-        "server.servlet.session.cookie.secure=false"
+        "server.servlet.session.cookie.secure=false", "portfolio.cleanup.enabled=true"
 })
 @EnabledIfEnvironmentVariable(named = "DEV_DB_URL",
         matches = "jdbc:mysql://(localhost|127[.]0[.]0[.]1):[0-9]+/marina_cover_qa([?].*)?")
@@ -53,6 +54,7 @@ class PortfolioWorkspaceIntegrationTests {
     @Autowired PublicPortfolioRepository publicPhotos;
     @Autowired PublicPortfolioController publicGallery;
     @Autowired PortfolioCategories categories;
+    @Autowired ScheduledAnnotationBeanPostProcessor scheduled;
     @MockitoBean CloudinaryPortfolioMedia media;
 
     @BeforeEach
@@ -105,6 +107,60 @@ class PortfolioWorkspaceIntegrationTests {
     }
 
     @Test
+    void pageOrdersPersistSeparatelyAndPreserveTheLegacyOrder() {
+        var legacy = List.of("portraits", "publicity", "events-bts", "editorial-artistic");
+        var home = List.of("editorial-artistic", "portraits", "publicity", "events-bts");
+        var portfolio = List.of("publicity", "events-bts", "editorial-artistic", "portraits");
+        try {
+            assertTrue(categories.categories().getBody().homeOrder().isEmpty());
+            categories.reorder(new PortfolioCategories.CategoryOrder(legacy));
+            assertEquals(legacy, categories.categories().getBody().homeOrder());
+            assertEquals(legacy, categories.categories().getBody().portfolioOrder());
+
+            categories.reorderPage("home", new PortfolioCategories.CategoryOrder(home));
+            assertEquals(legacy, categories.categories().getBody().portfolioOrder());
+            categories.reorderPage("portfolio", new PortfolioCategories.CategoryOrder(portfolio));
+            assertEquals(400, assertThrows(ResponseStatusException.class,
+                    () -> categories.reorderPage("home", new PortfolioCategories.CategoryOrder(List.of("publicity"))))
+                    .getStatusCode().value());
+
+            var saved = categories.categories().getBody();
+            assertEquals(legacy, saved.order());
+            assertEquals(home, saved.homeOrder());
+            assertEquals(portfolio, saved.portfolioOrder());
+        } finally {
+            jdbc.update("DELETE FROM portfolio_category_order WHERE id IN (1, 2, 3)");
+        }
+    }
+
+    @Test
+    void registeredCleanupTaskRemovesExpiredStaticRowsButKeepsRecentTrash() throws Exception {
+        long expired = createPhoto(null);
+        String recentAsset = CloudinaryPortfolioMedia.publicId(UUID.randomUUID());
+        long recent = createPhoto(recentAsset);
+        try {
+            jdbc.update("UPDATE portfolio_photos SET image_url = ?, thumbnail_url = ? WHERE id = ?",
+                    "/assets/images/portfolio/portraits/portrait-01.jpg",
+                    "/assets/images/portfolio-thumbnails/portraits/portrait-01.jpg.jpg", expired);
+            workspace.trash(expired);
+            workspace.trash(recent);
+            jdbc.update("UPDATE portfolio_photos SET trashed_at = NOW(6) - INTERVAL 31 DAY WHERE id = ?", expired);
+            var task = scheduled.getScheduledTasks().stream()
+                    .filter(item -> item.getTask().getRunnable().toString().endsWith("PortfolioCleanupSchedule.cleanExpiredMedia"))
+                    .findFirst().orElseThrow();
+            task.getTask().getRunnable().run();
+
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM portfolio_photos WHERE id = ?", Integer.class, expired));
+            assertNotNull(photo(recent).trashedAt);
+            verify(media, never()).destroy(recentAsset);
+            verify(media, never()).destroy(isNull());
+            verify(media, never()).destroy(startsWith("/assets/"));
+        } finally {
+            jdbc.update("DELETE FROM portfolio_photos WHERE id IN (?, ?)", expired, recent);
+        }
+    }
+
+    @Test
     void trashRestoresAndCleanupRetriesWithoutDeletingSharedMedia() throws Exception {
         String sharedId = CloudinaryPortfolioMedia.publicId(UUID.randomUUID());
         String retryId = CloudinaryPortfolioMedia.publicId(UUID.randomUUID());
@@ -132,7 +188,8 @@ class PortfolioWorkspaceIntegrationTests {
             assertEquals(410, assertThrows(ResponseStatusException.class, () -> workspace.restore(trash)).getStatusCode().value());
             doThrow(new IOException("isolated cleanup failure")).doNothing().when(media).destroy(retryId);
             workspace.cleanExpiredMedia();
-            assertTrue(publicPhotos.findByIdAndPublishedTrue(trash).isEmpty());
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM portfolio_photos WHERE id IN (?, ?)",
+                    Integer.class, trash, retry));
             assertTrue(publicPhotos.findByIdAndPublishedTrue(keep).isPresent());
             verify(media, never()).destroy(sharedId);
             verify(media, times(1)).destroy(retryId);

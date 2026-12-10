@@ -1,5 +1,7 @@
 import { portfolioImages, portfolioTypes } from "../Category/portfolioData.js";
 
+export const homeCategoryOrder = ["editorial-artistic", "portraits", "publicity", "events-bts"];
+
 const assetPrefix = "/assets/images/portfolio/";
 const thumbnailPrefix = "/assets/images/portfolio-thumbnails/";
 const assetPattern = /^\/assets\/images\/portfolio\/(publicity|events-bts|editorial-artistic|portraits)\/[\w-]+\.[A-Za-z0-9]+$/;
@@ -28,12 +30,20 @@ export async function fetchPublicPortfolio(signal) {
 export async function fetchPortfolioCategories(signal) {
   const response = await fetch("/api/public/portfolio/categories", { signal, cache: "no-store", credentials: "omit" });
   if (!response.ok) throw new Error("Could not load Portfolio categories.");
-  const { order, covers } = await response.json();
+  const { order, homeOrder = order, portfolioOrder = order, covers } = await response.json();
+  return {
+    homeOrder: validateOrder(homeOrder, homeCategoryOrder),
+    portfolioOrder: validateOrder(portfolioOrder, portfolioTypes),
+    covers: normalizePhotos(covers),
+  };
+}
+
+function validateOrder(order, defaults) {
   if (!Array.isArray(order) || (order.length && (order.length !== portfolioTypes.length
       || new Set(order).size !== order.length || order.some(category => !portfolioTypes.includes(category))))) {
     throw new Error("Invalid Portfolio category order.");
   }
-  return { order, covers: normalizePhotos(covers) };
+  return order.length ? order : defaults;
 }
 
 function normalizePhotos(rows) {

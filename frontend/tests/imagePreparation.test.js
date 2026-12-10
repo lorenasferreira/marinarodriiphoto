@@ -62,7 +62,9 @@ test("encoding keeps aspect ratio, sRGB and alpha and releases each canvas befor
     canvases.push(canvas);
     return canvas;
   });
-  assert.ok(output.size <= target);
+  assert.ok(output.blob.size <= target);
+  assert.deepEqual([output.originalWidth, output.originalHeight], [image.width, image.height]);
+  assert.deepEqual([output.width, output.height], [options.at(-1).width, options.at(-1).height]);
   assert.ok(options.length > 1);
   for (const { width, height, type } of options) {
     assert.ok(Math.abs(width - 2 * height) <= 1);
