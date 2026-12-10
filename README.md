@@ -1,58 +1,120 @@
-# Marina Rodrigues Photography
+<h1 align="center">Marina Rodrigues Photography</h1>
 
-Official portfolio for Brazilian photographer and filmmaker Marina Rodrigues. The site brings together commercial photography, contact and booking information, and an editorial space for Marina’s independent work.
+<p align="center">
+  Official portfolio of Brazilian photographer and filmmaker <strong>Marina Rodrigues</strong>.<br />
+  Commercial photography, independent films and editorial projects.
+</p>
 
-[Visit the live website](https://marinarodriiphoto.com)
+<p align="center">
+  <a href="https://www.marinarodriiphoto.com"><strong>Visit the website</strong></a>
+  ·
+  <a href="#screenshots">Screenshots</a>
+  ·
+  <a href="#local-development">Local development</a>
+  ·
+  <a href="#documentation">Documentation</a>
+</p>
 
-## Overview
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&amp;logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&amp;logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Spring_Boot-API-6DB33F?logo=springboot&amp;logoColor=white" alt="Spring Boot API" />
+  <img src="https://img.shields.io/badge/MySQL-Database-4479A1?logo=mysql&amp;logoColor=white" alt="MySQL database" />
+  <img src="https://img.shields.io/badge/Cloudinary-Media-3448C5?logo=cloudinary&amp;logoColor=white" alt="Cloudinary media" />
+</p>
 
-The website gives clients a direct path from browsing Marina’s photography to starting a booking conversation. The Artistic Projects section gives her independent photography and films their own editorial space within the same visual identity.
+<p align="center">
+  <img src="docs/screenshots/readme-home.webp" width="960" alt="Marina Rodrigues Photography homepage with its full-width photographic hero and site navigation" />
+</p>
+
+## About the project
+
+The site brings Marina’s commercial practice and independent work into one portfolio. Prospective clients can browse photography by category and start a conversation through the contact page. The artistic section gives each project room for its own statement, photographs, films and publication credits.
+
+The public website is available in **Portuguese, English, Spanish and Catalan**. A separate studio workspace lets authenticated administrators manage the commercial portfolio. Artistic releases are curated in the source catalogue.
 
 ## Screenshots
 
-| Home | Commercial Portfolio |
+Captured from the local public site in Chrome. The desktop previews use a 1440 px viewport, and the mobile preview uses a 390 px viewport. The images are stored as WebP for the README. [Screenshot files](docs/screenshots/)
+
+<table>
+  <tr>
+    <th>Commercial portfolio</th>
+    <th>Contact</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/readme-commercial.webp" width="440" alt="Commercial portfolio with category tabs and photographic grid" /></td>
+    <td><img src="docs/screenshots/readme-contact.webp" width="440" alt="Contact page with Marina’s photograph and ways to start a conversation" /></td>
+  </tr>
+  <tr>
+    <th>PhotoVogue editorial</th>
+    <th>Artistic Projects on mobile</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/readme-photovogue.webp" width="440" alt="PhotoVogue project with two selected photographs in an asymmetric editorial layout" /></td>
+    <td align="center"><img src="docs/screenshots/readme-artistic-mobile.webp" width="215" alt="Artistic Projects filter and editorial gallery on a mobile viewport" /></td>
+  </tr>
+</table>
+
+## Project features
+
+| Area | What it offers |
 | --- | --- |
-| ![Desktop homepage with Marina’s photography](docs/screenshots/home-desktop.png) | ![Commercial Portfolio gallery](docs/screenshots/portfolio.png) |
+| Commercial portfolio | Publicity, behind-the-scenes work, editorial photography and portraits. Visitors can filter by category and open a keyboard-operable photo viewer. |
+| Artistic projects | Six personal projects and five films, alongside editorial work for PhotoVogue, Vrse and Selin, an honourable mention and exhibition records. Rosalía’s films use the official posters for their respective acts. |
+| Contact | Direct contact links and a form that prepares a WhatsApp message. |
+| Languages and media | Four public languages, localized alternative text, responsive image variants, native video controls and reduced-motion-aware reveals. |
+| Studio workspace | Authenticated upload and replacement, titles and alternative text, visibility, ordering, category covers and recoverable trash. |
+| Upload recovery | Large photos can be prepared in the browser and previewed before sending. Originals that meet the application limits are sent unchanged. The workspace provides timeouts and checks for uploads whose outcome is uncertain. |
 
-[Mobile homepage](docs/screenshots/home-mobile.png) · [Contact page](docs/screenshots/contact.png)
+## Architecture
 
-## Features and release status
-
-| Area | Status |
+| Layer | Implementation |
 | --- | --- |
-| Public website | The commercial Portfolio, About and contact experience are available on the live site. The Portfolio supports gallery filters and a keyboard-operable image viewer. |
-| Artistic Projects | The public catalogue includes six personal projects and five films, alongside editorial publications, awards and exhibitions. Melanina is presented as a photography gallery. Editorial entries include PhotoVogue, Vrse and SELiN Magazine. See the [artistic release guide](docs/ARTISTIC_RELEASE.md#video-posters) for video poster settings. |
-| Languages and accessibility | Portuguese, English, Spanish and Catalan through i18next. Responsive images, localized alternative text, keyboard gallery controls and native video controls support the artistic section. |
-| Studio admin | Portfolio administration, production API integration and the hosted Portfolio importer are documented in the [production admin guide](docs/PRODUCTION_ADMIN.md) and [hosted Portfolio importer runbook](docs/PORTFOLIO_PRODUCTION_IMPORT.md). |
+| Frontend | React 19, React Router, Vite 8, JavaScript, CSS and i18next. Vercel hosts the SPA and rewrites relevant API requests to Railway. |
+| Backend | Java 21, Spring Boot and Spring Security. The API manages authenticated sessions, portfolio editing, upload validation and public catalogue data. |
+| Data | MySQL stores commercial photo metadata, visibility, ordering, covers and trash state. Flyway manages schema changes through the documented release procedure. |
+| Media | Artistic projects use versioned web assets. Commercial entries can use bundled assets or Cloudinary. Cloudinary-backed photos use signed uploads and responsive delivery with automatic quality and format. |
+| Security | Admin API writes use role-restricted, server-side sessions and CSRF protection. Production session cookies are secure, and Cloudinary credentials stay on the backend. |
 
-## Stack and architecture
+### Public and studio routes
 
-| Layer | Technology and responsibility |
+| Path | Purpose |
 | --- | --- |
-| Frontend | React 19, React Router, Vite 8, JavaScript, CSS and i18next. Vercel hosts the public single-page app. |
-| Backend | Java 21, Spring Boot, Spring Security, MySQL and Flyway. Railway hosts the production API and database. |
-| Media | The commercial Portfolio has a bundled image inventory. The frontend can read Portfolio data from the public API when the integration is enabled. The backend signs Cloudinary uploads and manages photo records. |
-| Admin security | Authenticated, role-restricted API operations use server-side sessions, CSRF protection and secure production cookies. Backend credentials stay in the server environment. |
+| `/` | Studio landing page |
+| `/portfolio` and `/portfolio/:type` | Commercial portfolio and category views |
+| `/personal-projects` | Artistic catalogue and editorial filters |
+| `/personal-projects/:slug` | Individual projects, films, magazine features and exhibitions |
+| `/about` and `/contact` | Photographer profile and contact information |
+| `/admin` | Studio workspace when enabled |
+| `/dev/personal-projects` | Draft review route in development or on the designated restricted preview |
 
 ## Repository structure
 
 ```text
 frontend/
-  public/assets/     Static site media and local artistic preview derivatives
-  src/               Routes, components, translations and development previews
-  scripts/           Portfolio import planning
-  tests/             Node test suites
+├── public/assets/           Published site media and optimized artistic assets
+├── scripts/                Portfolio import planning
+├── src/
+│   ├── data/               Artistic catalogue and public content
+│   ├── dev/                Studio workspace and editorial review tools
+│   ├── i18n/               Portuguese, English, Spanish and Catalan
+│   └── pages/              Route components and page styles
+├── tests/                  Frontend test suites
+└── vercel.js               SPA and external API rewrites
 backend/
-  src/main/          Spring Boot services, persistence, configuration and migrations
-  src/test/          Backend tests
+├── src/main/               API, security, persistence and migrations
+└── src/test/               Backend tests
 docs/
-  content/           Artistic draft catalogue
-  screenshots/       Public site previews
+├── content/                Artistic draft catalogue
+└── screenshots/            README visuals
 ```
 
 ## Local development
 
-Use a Node release supported by Vite 8 and npm. Run these commands from the repository root.
+### Public website
+
+Use a Node.js release compatible with Vite 8. From the repository root, run:
 
 ```sh
 cd frontend
@@ -60,23 +122,30 @@ npm ci
 npm run dev
 ```
 
-Open [Artistic Projects locally](http://127.0.0.1:5173/personal-projects) to browse the public catalogue. Future drafts can be reviewed at `/dev/personal-projects` in development and on the designated Vercel branch preview. Production builds exclude unpublished records and media. The frontend previews run without starting the backend.
+Open [the local homepage](http://127.0.0.1:5173) or [Artistic Projects](http://127.0.0.1:5173/personal-projects). The public pages can be reviewed with bundled content and the backend stopped. Draft review uses `/dev/personal-projects`. The [artistic release guide](docs/ARTISTIC_RELEASE.md) explains which builds include drafts and their media.
 
-To work on the API, use Java 21 and a local MySQL development database. From `backend/`, configure the documented variables and run `./mvnw spring-boot:run`. Vite proxies the local API requests to port 8080. See the [Portfolio upload guide](docs/PORTFOLIO_UPLOAD.md) for the local database and migration procedure.
+### API and studio workspace
 
-### Environment variables
+Install Java 21 and configure an isolated local MySQL database. Start with [backend/.env.example](backend/.env.example) and follow the [database and upload guide](docs/PORTFOLIO_UPLOAD.md) before starting the API. From the repository root, run:
 
-Use placeholders in shared documentation. The development backend reads an optional ignored `backend/.env` file in Java properties format. Configure production values through the hosting services.
+```sh
+cd backend
+./mvnw spring-boot:run
+```
 
-| Scope | Variables | Example or purpose |
-| --- | --- | --- |
-| Local database | `DEV_DB_URL`, `DEV_DB_USERNAME`, `DEV_DB_PASSWORD` | `jdbc:mysql://127.0.0.1:3306/<dev-database>`, `<dev-user>`, `<dev-password>` |
-| Production API | `SPRING_PROFILES_ACTIVE`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | `production`, `jdbc:mysql://<mysql-host>:3306/<database>`, `<db-user>`, `<db-password>` |
-| Backend media | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | `<cloud-name>`, `<api-key>`, `<api-secret>` |
-| Local Portfolio integration | `VITE_PUBLIC_PORTFOLIO_API` | Set to `true` in the frontend development environment to exercise the local Portfolio API. |
-| Local admin over HTTP | `ADMIN_SESSION_COOKIE_SECURE` | Set to `false` for local HTTP only. The production profile enforces secure cookies. |
+Vite proxies local API requests to port 8080. Set `VITE_PUBLIC_PORTFOLIO_API=true` to exercise the API-backed commercial gallery. See [frontend/.env.example](frontend/.env.example) for the frontend switches.
 
-## Quality checks
+| Scope | Main settings |
+| --- | --- |
+| Local API | `DEV_DB_URL`, `DEV_DB_USERNAME`, `DEV_DB_PASSWORD` |
+| Local session cookies | `ADMIN_SESSION_COOKIE_SECURE=false` when using local HTTP |
+| Backend media | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` |
+| Hosted backend | `SPRING_PROFILES_ACTIVE=production`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` |
+| Vercel routing and frontend flags | `RAILWAY_BACKEND_ORIGIN`, `VITE_ADMIN_ENABLED`, `VITE_PUBLIC_PORTFOLIO_API` |
+
+Keep credentials in ignored local configuration or the appropriate hosting service. For production setup, use the [production admin guide](docs/PRODUCTION_ADMIN.md).
+
+## Checks
 
 From `frontend/`:
 
@@ -87,16 +156,18 @@ npm run build
 npm run preview
 ```
 
-From `backend/`, run `./mvnw test` when working on the API. Follow the documented development database procedure before running any database-backed checks.
+From `backend/`, run `./mvnw test` for API changes. Use the documented isolated database configuration for database-backed checks.
 
-## Technical documentation
+## Documentation
 
-- [Artistic preview and release](docs/ARTISTIC_RELEASE.md)
-- [Design system](docs/DESIGN_SYSTEM.md) and [site structure](docs/SITE_STRUCTURE.md)
-- [Frontend implementation notes](docs/FRONTEND_COMPLETION.md)
-- [Admin requirements](docs/ADMIN_REQUIREMENTS.md) and [Portfolio upload and database workflow](docs/PORTFOLIO_UPLOAD.md)
-- [Production admin integration](docs/PRODUCTION_ADMIN.md) and [hosted Portfolio importer runbook](docs/PORTFOLIO_PRODUCTION_IMPORT.md)
+| Guide | What it covers |
+| --- | --- |
+| [Artistic preview and release](docs/ARTISTIC_RELEASE.md) | Client-approved projects, draft isolation and film posters |
+| [Design system](docs/DESIGN_SYSTEM.md) and [site structure](docs/SITE_STRUCTURE.md) | Typography, layout and public navigation |
+| [Frontend implementation notes](docs/FRONTEND_COMPLETION.md) | Public website and implementation decisions |
+| [Studio requirements](docs/ADMIN_REQUIREMENTS.md) and [upload guide](docs/PORTFOLIO_UPLOAD.md) | Admin flows, media handling and local setup |
+| [Production admin guide](docs/PRODUCTION_ADMIN.md) and [hosted importer runbook](docs/PORTFOLIO_PRODUCTION_IMPORT.md) | Hosting, account setup and controlled portfolio imports |
 
 ## Credits
 
-Designed and developed by **[Lorena Ferreira](https://lorenaferreira.dev)** for **Marina Rodrigues Photography**.
+Photography and films by **Marina Rodrigues**. Website design and development by **[Lorena Ferreira](https://lorenaferreira.dev)**.
