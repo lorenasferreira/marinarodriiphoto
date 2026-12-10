@@ -66,10 +66,10 @@ function OrderEditor({ items, label, disabled, onSave, gallery, onDirtyChange })
   </>;
 }
 
-export default function PortfolioOrdering({ photos, categoryOrder, save, saving, setWorkspaceDirty, categoriesOnly = false }) {
+function GalleryOrdering({ photos, categoryOrders, save, saving, setWorkspaceDirty }) {
   const [category, setCategory] = useState("all");
   const [dirty, setDirty] = useState(false);
-  const categories = categoryOrder.length ? categoryOrder : portfolioTypes;
+  const categories = categoryOrders?.portfolio ?? portfolioTypes;
   function changeCategory(value) {
     if (!dirty || window.confirm("Descartar as alterações de ordem ainda não salvas?")) {
       setDirty(false);
@@ -82,11 +82,6 @@ export default function PortfolioOrdering({ photos, categoryOrder, save, saving,
     setDirty(value);
     setWorkspaceDirty(value);
   }, [setWorkspaceDirty]);
-  const categoryItems = categories.map(id => {
-    const dedicated = photos.find(photo => photo.category === id && photo.dedicatedCover && photo.published);
-    const cover = dedicated ?? categoryCover(categoryPhotos(photos, id).filter(photo => photo.published), id);
-    return { id, title: categoryLabels[id], image: cover?.thumbnailUrl };
-  });
   const photoItems = (category === "all" ? categories : [category]).flatMap(type =>
     categoryPhotos(photos, type).filter(photo => photo.published).map(photo => ({
       id: photo.id, category: type, title: photo.title || photo.originalFilename,
@@ -100,18 +95,51 @@ export default function PortfolioOrdering({ photos, categoryOrder, save, saving,
     return save(signal => reorderPortfolioPhotos(type, order, signal, original.map(photo => photo.id)), "Ordem das fotos salva.");
   }
   return <section aria-labelledby="portfolio-order-title">
-    <h2 id="portfolio-order-title">{categoriesOnly ? "Ordem das categorias" : "Organizar portfólio"}</h2>
-    <p className="admin-workspace-note">{categoriesOnly
-      ? "Arraste as capas para definir a ordem das categorias na página inicial e no portfólio."
-      : "Veja a sequência da galeria. Arraste uma foto dentro da categoria ou digite sua nova posição."}</p>
-    {!categoriesOnly && <div className="admin-gallery-filters" role="group" aria-label="Categorias da galeria">
+    <h2 id="portfolio-order-title">Organizar portfólio</h2>
+    <p className="admin-workspace-note">Veja a sequência da galeria. Arraste uma foto dentro da categoria ou digite sua nova posição.</p>
+    <div className="admin-gallery-filters" role="group" aria-label="Categorias da galeria">
       {["all", ...categories].map(type => <button type="button" key={type} aria-pressed={category === type} disabled={saving}
         onClick={() => { if (type !== category) changeCategory(type); }}>{type === "all" ? "Todas" : categoryLabels[type]}</button>)}
-    </div>}
-    {categoriesOnly
-      ? <OrderEditor items={categoryItems} onDirtyChange={updateDirty} label="Ordem das categorias" disabled={saving}
-          onSave={ids => save(signal => saveCategoryOrder(ids, signal), "Ordem das categorias salva.")} />
-      : <OrderEditor key={category} items={photoItems} onDirtyChange={updateDirty} label="Prévia da galeria pública"
-          disabled={saving} gallery onSave={savePhotos} />}
+    </div>
+    <OrderEditor key={category} items={photoItems} onDirtyChange={updateDirty} label="Prévia da galeria pública"
+      disabled={saving} gallery onSave={savePhotos} />
   </section>;
+}
+
+function CategoryOrderSection({ photos, order, title, help, onDirtyChange, saving, onSave, page }) {
+  const categoryItems = order.map(id => {
+    const dedicated = photos.find(photo => photo.category === id && photo.dedicatedCover && photo.published);
+    const cover = dedicated ?? categoryCover(categoryPhotos(photos, id).filter(photo => photo.published), id);
+    return { id, title: categoryLabels[id], image: cover?.thumbnailUrl };
+  });
+  return <section aria-labelledby={`category-order-${page}`}>
+    <h2 id={`category-order-${page}`}>{title}</h2>
+    <p className="admin-workspace-note">{help}</p>
+    <OrderEditor items={categoryItems} onDirtyChange={onDirtyChange} label={title} disabled={saving} onSave={onSave} />
+  </section>;
+}
+
+function CategoryOrdering({ photos, categoryOrders, save, saving, setWorkspaceDirty }) {
+  const [homeDirty, setHomeDirty] = useState(false);
+  const [portfolioDirty, setPortfolioDirty] = useState(false);
+  useEffect(() => {
+    setWorkspaceDirty(homeDirty || portfolioDirty);
+  }, [homeDirty, portfolioDirty, setWorkspaceDirty]);
+
+  return <>
+    <CategoryOrderSection photos={photos} order={categoryOrders.home} page="home"
+      title="Ordem das categorias — Página inicial"
+      help="Arraste as capas para definir a ordem das categorias na página inicial."
+      onDirtyChange={setHomeDirty} saving={saving}
+      onSave={ids => save(signal => saveCategoryOrder("home", ids, signal), "Ordem da página inicial salva.")} />
+    <CategoryOrderSection photos={photos} order={categoryOrders.portfolio} page="portfolio"
+      title="Ordem das categorias — Portfólio"
+      help="Arraste as capas para definir a ordem das categorias na página do portfólio."
+      onDirtyChange={setPortfolioDirty} saving={saving}
+      onSave={ids => save(signal => saveCategoryOrder("portfolio", ids, signal), "Ordem do portfólio salva.")} />
+  </>;
+}
+
+export default function PortfolioOrdering({ categoriesOnly, ...props }) {
+  return categoriesOnly ? props.categoryOrders && <CategoryOrdering {...props} /> : <GalleryOrdering {...props} />;
 }

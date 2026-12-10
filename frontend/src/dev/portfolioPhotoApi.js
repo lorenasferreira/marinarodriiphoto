@@ -38,8 +38,8 @@ export function reorderPortfolioPhotos(category, photoIds, signal, previousPhoto
   return putJson(`photo-categories/${encodeURIComponent(category)}/order`, { photoIds, previousPhotoIds }, signal);
 }
 
-export function saveCategoryOrder(categories, signal) {
-  return putJson("photo-categories/order", { categories }, signal);
+export function saveCategoryOrder(page, categories, signal) {
+  return putJson(`category-orders/${page}`, { categories }, signal);
 }
 
 export function uploadWorkspaceImage(path, file, details, reference, signal, onDispatch) {

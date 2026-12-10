@@ -89,7 +89,7 @@ class AdminSecurityTests {
         mvc.perform(multipart(BASE + "/photos").file("file", new byte[]{1}).session(pending).with(csrf().asHeader()))
                 .andExpect(status().isForbidden());
         for (String path : List.of("/photos/1", "/photo-categories/publicity/order",
-                "/photo-categories/order", "/photo-categories/publicity/cover")) {
+                "/photo-categories/order", "/category-orders/home", "/photo-categories/publicity/cover")) {
             mvc.perform(put(BASE + path).session(pending).with(csrf())).andExpect(status().isForbidden());
         }
         String replacement = "new-unique-password";
@@ -143,7 +143,7 @@ class AdminSecurityTests {
         mvc.perform(get(BASE + "/photos")).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401));
         for (String path : List.of("/photos/1", "/photo-categories/publicity/order",
-                "/photo-categories/order", "/photo-categories/publicity/cover")) {
+                "/photo-categories/order", "/category-orders/home", "/photo-categories/publicity/cover")) {
             mvc.perform(put(BASE + path).with(csrf())).andExpect(status().isUnauthorized());
             mvc.perform(put(BASE + path).with(user("viewer").roles("VIEWER")).with(csrf()))
                     .andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value(403));

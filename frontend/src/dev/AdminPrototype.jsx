@@ -52,7 +52,7 @@ function Overview({ photos, status, changes }) {
   </>;
 }
 
-export default function AdminPrototype({ session, onLogout, signingOut, sessionMessage, onSessionExpired, onPasswordChanged }) {
+export default function AdminPrototype({ mainRef, session, onLogout, signingOut, sessionMessage, onSessionExpired, onPasswordChanged }) {
   const library = usePortfolioPhotos(onSessionExpired);
   const { photos, status } = library;
   const [changes, setChanges] = useState([]);
@@ -64,7 +64,7 @@ export default function AdminPrototype({ session, onLogout, signingOut, sessionM
   return <div className="admin-shell admin-workspace">
     <AdminNavigation
       session={session} onLogout={onLogout} signingOut={signingOut} />
-    <main className="admin-main">
+    <main ref={mainRef} tabIndex={-1} className="admin-main">
       <div className="admin-session-bar">
         <span>{session.email}</span>
         <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? "Saindo…" : "Sair"}</button>

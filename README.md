@@ -64,8 +64,8 @@ Captured from the local public site in Chrome. The desktop previews use a 1440 p
 | Artistic projects | Six personal projects and five films, alongside editorial work for PhotoVogue, Vrse and Selin, an honourable mention and exhibition records. Rosalía’s films use the official posters for their respective acts. |
 | Contact | Direct contact links and a form that prepares a WhatsApp message. |
 | Languages and media | Four public languages, localized alternative text, responsive image variants, native video controls and reduced-motion-aware reveals. |
-| Studio workspace | Authenticated upload and replacement, titles and alternative text, visibility, ordering, category covers and recoverable trash. |
-| Upload recovery | Large photos can be prepared in the browser and previewed before sending. Originals that meet the application limits are sent unchanged. The workspace provides timeouts and checks for uploads whose outcome is uncertain. |
+| Studio workspace | Authenticated upload and replacement, titles and alternative text, visibility, photo ordering, independent Home and Portfolio category ordering, category covers and recoverable trash. |
+| Upload recovery | Large photos can be prepared in the browser. The admin previews the prepared file and shows the original and prepared sizes, with pixel dimensions when resized. Originals that meet the application limits are sent unchanged. The workspace provides timeouts and checks for uploads whose outcome is uncertain. |
 
 ## Architecture
 
@@ -126,7 +126,7 @@ Open [the local homepage](http://127.0.0.1:5173) or [Artistic Projects](http://1
 
 ### API and studio workspace
 
-Install Java 21 and configure an isolated local MySQL database. Start with [backend/.env.example](backend/.env.example) and follow the [database and upload guide](docs/PORTFOLIO_UPLOAD.md) before starting the API. From the repository root, run:
+Install Java 21 and configure an isolated local MySQL database. Start with [backend/.env.example](backend/.env.example) and follow the [local database and configuration guide](docs/PRODUCTION_ADMIN.md#local-development) before starting the API. From the repository root, run:
 
 ```sh
 cd backend
@@ -162,11 +162,11 @@ From `backend/`, run `./mvnw test` for API changes. Use the documented isolated 
 
 | Guide | What it covers |
 | --- | --- |
-| [Artistic preview and release](docs/ARTISTIC_RELEASE.md) | Client-approved projects, draft isolation and film posters |
-| [Design system](docs/DESIGN_SYSTEM.md) and [site structure](docs/SITE_STRUCTURE.md) | Typography, layout and public navigation |
-| [Frontend implementation notes](docs/FRONTEND_COMPLETION.md) | Public website and implementation decisions |
-| [Studio requirements](docs/ADMIN_REQUIREMENTS.md) and [upload guide](docs/PORTFOLIO_UPLOAD.md) | Admin flows, media handling and local setup |
-| [Production admin guide](docs/PRODUCTION_ADMIN.md) and [hosted importer runbook](docs/PORTFOLIO_PRODUCTION_IMPORT.md) | Hosting, account setup and controlled portfolio imports |
+| [Production admin guide](docs/PRODUCTION_ADMIN.md) | Environments, migrations, deploy, backup, rollback, security, cleanup and portfolio recovery |
+| [Admin guide](docs/ADMIN_GUIDE.md) | Studio workflows, media storage, upload preparation and recovery |
+| [Artistic preview and release](docs/ARTISTIC_RELEASE.md) | Approved catalogue, draft isolation and film posters |
+
+The About page uses a dedicated [content configuration](frontend/src/pages/About/aboutContent.js) and the four [locale files](frontend/src/i18n/locales/). The Google review selection, rating and count are maintained in [reviewsData.js](frontend/src/components/ReviewsCarousel/reviewsData.js).
 
 ## Credits
 

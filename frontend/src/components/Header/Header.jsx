@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import useDismissDisclosure from "../../hooks/useDismissDisclosure";
 import "./Header.css";
 
 const languages = ["en", "es", "ca", "pt"];
@@ -8,6 +9,8 @@ const languages = ["en", "es", "ca", "pt"];
 function HeaderContent() {
   const { t, i18n } = useTranslation();
   const headerRef = useRef(null);
+  const menuTrigger = useRef(null);
+  const languageTrigger = useRef(null);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
@@ -26,10 +29,11 @@ function HeaderContent() {
     setMenuOpen(false);
   }
 
-  function closeMenu() {
+  const closeMenu = useCallback(() => {
     setMenuOpen(false);
     setLanguageOpen(false);
-  }
+  }, []);
+  useDismissDisclosure(menuOpen ? menuTrigger : languageOpen ? languageTrigger : null, closeMenu);
 
   useEffect(() => {
     let previous = window.scrollY;
@@ -56,12 +60,7 @@ function HeaderContent() {
   }, [menuOpen, languageOpen]);
 
   return (
-    <header ref={headerRef} onFocusCapture={() => setHidden(false)} onKeyDown={(event) => {
-      if (event.key === "Escape" && (menuOpen || languageOpen)) {
-        headerRef.current?.querySelector(languageOpen ? ".lang-current" : ".menu-toggle")?.focus();
-        closeMenu();
-      }
-    }} className={`site-header home-header ${isScrolled ? "is-scrolled" : ""} ${hidden && !menuOpen && !languageOpen ? "is-hidden" : ""}`}>
+    <header ref={headerRef} onFocusCapture={() => setHidden(false)} className={`site-header home-header ${isScrolled ? "is-scrolled" : ""} ${hidden && !menuOpen && !languageOpen ? "is-hidden" : ""}`}>
       <nav className="nav">
         <Link to="/" className="header-brand" aria-label={t("ui.homeLabel")} onClick={closeMenu}>
             <img src="/assets/images/ui/logo-black.png" alt="" />
@@ -69,6 +68,7 @@ function HeaderContent() {
           </Link>
         <div className="nav-left">
           <button
+            ref={menuTrigger}
             className="menu-toggle"
             type="button"
             aria-label={t(menuOpen ? "ui.closeMenu" : "ui.openMenu")}
@@ -105,10 +105,12 @@ function HeaderContent() {
 
           <div className="lang-mobile">
             <button
+              ref={languageTrigger}
               className="lang-current"
               type="button"
               aria-label={t("ui.changeLanguage")}
               aria-expanded={languageOpen}
+              aria-controls="site-languages"
               onClick={() => {
                 setMenuOpen(false);
                 setLanguageOpen((previousValue) => !previousValue);
@@ -117,7 +119,7 @@ function HeaderContent() {
               {currentLanguage.toUpperCase()} ▾
             </button>
 
-            <ul className={`lang-dropdown ${languageOpen ? "open" : ""}`}>
+            <ul id="site-languages" className={`lang-dropdown ${languageOpen ? "open" : ""}`}>
               {languages
                 .filter((language) => language !== currentLanguage)
                 .map((language) => (
@@ -139,8 +141,8 @@ function HeaderContent() {
 }
 
 function Header() {
-  const { pathname } = useLocation();
-  return <HeaderContent key={pathname} />;
+  const { key, pathname, search, hash } = useLocation();
+  return <HeaderContent key={`${key}:${pathname}${search}${hash}`} />;
 }
 
 export default Header;
