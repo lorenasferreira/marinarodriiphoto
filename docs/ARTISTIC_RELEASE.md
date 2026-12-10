@@ -19,9 +19,9 @@ npm run preview
 
 Film posters use `videos[].poster` in the public catalogue. Project covers use `coverImage`. All five public films use `preload="none"`. The films for What’s Your Story?, Ticiani, and Danilo have embedded English subtitles and Marina’s approved playback posters.
 
-### Pending Rosalía content
+### Rosalía playback posters
 
-Keep the current project cover and the playback poster frames from the two films until Marina provides the definitive project cover and dedicated playback posters. This is an internal content follow-up. When replacements arrive, update only the cover record and the two respective `videos[].poster` paths.
+The two `videos[].poster` paths use the dedicated playback posters supplied by Marina. The project listing cover is a separate photograph.
 
 ## Promote future approved records
 

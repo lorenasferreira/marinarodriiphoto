@@ -178,6 +178,52 @@ function ProjectGroupHeading({ title }) {
   </>}</h2>;
 }
 
+function PhotoVogueFeature({ images, profile, links, onOpen }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage;
+  const approved = images.filter(image => image.officialUrl);
+  const records = images.filter(image => !image.officialUrl);
+
+  function imageButton(image, sizes, eager = false) {
+    return <button type="button" className="photo-vogue-image-button" aria-haspopup="dialog"
+      aria-label={t("projects.openImage", { number: images.indexOf(image) + 1 })}
+      onClick={event => onOpen({ index: images.indexOf(image), trigger: event.currentTarget })}>
+      <Photograph image={image} language={language} sizes={sizes}
+        loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} />
+    </button>;
+  }
+
+  return <div className="photo-vogue-feature">
+    <div className="photo-vogue-spread">
+      {approved.map((image, index) => <figure key={image.id}>
+        {imageButton(image, "(max-width: 768px) 87vw, 42vw", index === 0)}
+        <figcaption>
+          <a className="project-link" href={image.officialUrl} target="_blank" rel="noopener noreferrer"
+            aria-label={`${t("projects.photoVogue.photoLink")} — ${image.translations?.[language]?.alt || image.alt}`}>
+            {t("projects.photoVogue.photoLink")} <span aria-hidden="true">↗</span>
+          </a>
+        </figcaption>
+      </figure>)}
+    </div>
+    <div className="photo-vogue-context">
+      <figure>
+        <Photograph image={profile} language={language} sizes="(max-width: 768px) 87vw, 50vw" loading="lazy" />
+        <figcaption>{t("projects.photoVogue.profileCaption")}</figcaption>
+      </figure>
+      <div>
+        {links.map(({ labelKey, url }) => <a className="project-link photo-vogue-profile-link" key={url} href={url}
+          target="_blank" rel="noopener noreferrer">
+          {t(labelKey)} <span aria-hidden="true">↗</span>
+        </a>)}
+        {records.length > 0 && <details className="photo-vogue-archive">
+          <summary>{t("projects.photoVogue.archiveCaption")}</summary>
+          {records.map(image => <figure key={image.id}>{imageButton(image, "(max-width: 768px) 87vw, 26vw")}</figure>)}
+        </details>}
+      </div>
+    </div>
+  </div>;
+}
+
 export function ProjectDetail({ project, basePath = "/personal-projects", previous, next }) {
   const { t, i18n } = useTranslation();
   const { state } = useLocation();
@@ -193,7 +239,7 @@ export function ProjectDetail({ project, basePath = "/personal-projects", previo
     ...group,
     layout: galleryLayout(group.ids.map(id => imagesById.get(id)), Boolean(project.imageGroups)),
   }));
-  const viewerImages = groups.flatMap(({ layout }) => layout.map(({ image }) => image));
+  const viewerImages = project.photoVogueProfile ? gallery : groups.flatMap(({ layout }) => layout.map(({ image }) => image));
   const paragraphs = text => text?.split("\n\n").map(paragraph => <p key={paragraph}>{paragraph}</p>);
   const backToProjectList = {
     to: `${basePath}#project-${project.slug}`,
@@ -212,8 +258,10 @@ export function ProjectDetail({ project, basePath = "/personal-projects", previo
       {content.category && <p>{t(`projects.category.${content.category}`)}</p>}
       {content.subtitle && <p>{content.subtitle}</p>}
     </header>
-    <ProjectCover image={project.coverImage} language={language} sizes="87vw" fetchPriority="high" data-reveal
-      style={project.coverImage && { "--cover-ratio": project.coverImage.width / project.coverImage.height }} />
+    {project.photoVogueProfile
+      ? <PhotoVogueFeature images={viewerImages} profile={project.photoVogueProfile} links={content.externalLinks ?? []} onOpen={setOpened} />
+      : <ProjectCover image={project.coverImage} language={language} sizes="87vw" fetchPriority="high" data-reveal
+        style={project.coverImage && { "--cover-ratio": project.coverImage.width / project.coverImage.height }} />}
     {(content.description || content.awardDetails || content.credits?.length > 0 || content.externalLinks?.length > 0) && <div className="project-statement" data-reveal>
       {paragraphs(content.description)}
       {content.awardDetails && <section>
@@ -221,7 +269,7 @@ export function ProjectDetail({ project, basePath = "/personal-projects", previo
         {paragraphs(content.awardDetails)}
       </section>}
       {content.credits?.length > 0 && <section><h2>{t("projects.credits")}</h2>{content.credits.map(credit => <p key={credit}>{credit}</p>)}</section>}
-      {content.externalLinks?.length > 0 && <div className="project-external-links">
+      {!project.photoVogueProfile && content.externalLinks?.length > 0 && <div className="project-external-links">
         {content.externalLinks.map(({ labelKey, url }) => <a className="project-link" key={url} href={url}
           target="_blank" rel="noopener noreferrer">
           {t(labelKey)} <span aria-hidden="true">↗</span>
@@ -229,7 +277,7 @@ export function ProjectDetail({ project, basePath = "/personal-projects", previo
       </div>}
     </div>}
     <ProjectVideos videos={project.videos ?? []} />
-    {groups.map(({ titleKey, layout }) => <div className="project-image-group" key={titleKey || "gallery"}>
+    {!project.photoVogueProfile && groups.map(({ titleKey, layout }) => <div className="project-image-group" key={titleKey || "gallery"}>
       {titleKey && <ProjectGroupHeading title={t(titleKey)} />}
       {titleKey && <ProjectVideos videos={project.videos ?? []} group={titleKey} />}
       {layout.length > 0 && <div className="project-gallery photo-gallery">{layout.map(({ image, placement }) => {

@@ -71,3 +71,36 @@ function assertMedia(path) {
   assert.ok(path.startsWith("/assets/artistic-release/"));
   assert.ok(statSync(new URL(`../public${path}`, import.meta.url)).size > 0, path);
 }
+
+test("artist statements retain the restored paragraphs in all four languages", () => {
+  const expected = { rosalia: 3, melanina: 4, "pure-colours": 2, "whats-your-story": 3,
+    ticiani: 1, "danilo-pride-2026": 3, mudar: 3, palau: 3, monad: 3 };
+  for (const [slug, count] of Object.entries(expected)) {
+    const project = projects.find(item => item.slug === slug);
+    for (const language of languages) {
+      const content = projectContent(project, language);
+      assert.equal(content.description.split("\n\n").length, count, `${slug} (${language})`);
+      if (slug === "mudar") assert.equal(content.awardDetails.split("\n\n").length, 3);
+    }
+  }
+  const ticiani = projects.find(project => project.slug === "ticiani");
+  for (const language of languages) {
+    const content = projectContent(ticiani, language);
+    assert.equal(content.title, "The Renaissance of a Popstar");
+    assert.match(content.description, /^The Renaissance of a Popstar /);
+  }
+  const rosalia = projects.find(project => project.slug === "rosalia");
+  assert.match(rosalia.description, /^O projeto é dividido em dois atos\./);
+  assert.match(rosalia.description, /na música “Berghain”/);
+  assert.match(rosalia.description, /na música “La Perla”/);
+});
+
+test("PhotoVogue presents two approved photographs and keeps the publication record", () => {
+  const project = projects.find(item => item.slug === "vogue");
+  assert.deepEqual(project.galleryImages.filter(image => image.officialUrl).map(image => new URL(image.officialUrl).hash),
+    ["#5711979", "#5736576"]);
+  assert.ok(project.galleryImages.some(image => image.id === "vogue-01" && !image.officialUrl));
+  assertMedia(project.photoVogueProfile.src);
+  assertMedia(project.photoVogueProfile.small);
+  assert.equal(project.externalLinks[0].url, "https://www.vogue.com/photovogue/photographers/417719");
+});

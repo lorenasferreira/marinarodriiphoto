@@ -9,9 +9,9 @@ export const personalProjects = [
   {
     "id": "personal-rosalia",
     "slug": "rosalia",
-    "title": "Rosalía: A dor que empodera o amor",
+    "title": "Rosalía - A dor que empodera o amor",
     "category": "shortFilm",
-    "description": "No primeiro ato, inspirado em “Berghain”, de Rosalía, uma estética sombria e intensa explora o fim de uma relação, a dor do coração partido e as emoções da separação.\n\nNo segundo ato, inspirado em “La Perla”, a atmosfera fica mais leve e luminosa. Essa passagem representa a liberdade, o reencontro consigo mesma, o amor-próprio e o empoderamento feminino.\n\nDois momentos, duas atmosferas e uma transformação: da dor à liberdade, de um fim a um novo começo.",
+    "description": "O projeto é dividido em dois atos. O primeiro, inspirado na música “Berghain”, apresenta uma estética sombria e intensa, explorando o fim de um relacionamento, a dor da ruptura e os sentimentos que acompanham esse processo.\n\nO segundo ato, inspirado na música “La Perla”, propõe uma mudança de atmosfera, trazendo leveza, liberdade e uma estética mais luminosa. É uma representação do reencontro consigo mesma, da valorização do amor-próprio e do empoderamento feminino.\n\nDois momentos, duas atmosferas e uma transformação: da dor à liberdade, do fim ao recomeço.",
     "coverImage": {
       "id": "rosalia-02",
       "src": "/assets/artistic-release/rosalia/rosalia-02.jpg",
@@ -237,12 +237,12 @@ export const personalProjects = [
     "videos": [
       {
         "src": "/assets/artistic-release/rosalia/rosalia-act-1.mp4",
-        "poster": "/assets/artistic-release/rosalia/rosalia-act-1-poster.jpg",
+        "poster": "/assets/artistic-release/rosalia/rosalia-act-1-official.webp",
         "group": "projects.rosalia.actOne"
       },
       {
         "src": "/assets/artistic-release/rosalia/rosalia-act-2.mp4",
-        "poster": "/assets/artistic-release/rosalia/rosalia-act-2-poster.jpg",
+        "poster": "/assets/artistic-release/rosalia/rosalia-act-2-official.webp",
         "group": "projects.rosalia.actTwo"
       }
     ],
@@ -251,13 +251,13 @@ export const personalProjects = [
     "displayOrder": 1,
     "translations": {
       "en": {
-        "description": "The first act, inspired by Rosalía’s “Berghain”, uses a dark, intense aesthetic to explore the end of a relationship, heartbreak and the emotions of separation.\n\nThe second act, inspired by “La Perla”, shifts to a lighter, brighter atmosphere, reflecting freedom, reconnection with oneself, self-love and female empowerment.\n\nTwo moments, two atmospheres and a transformation: from pain to freedom, from an ending to a new beginning."
+        "description": "The project is divided into two acts. The first, inspired by the song “Berghain”, has a dark, intense aesthetic and explores the end of a relationship, the pain of the breakup and the feelings that accompany it.\n\nThe second act, inspired by the song “La Perla”, introduces a change in atmosphere, bringing lightness, freedom and a brighter aesthetic. It represents a woman reconnecting with herself, valuing self-love and embracing female empowerment.\n\nTwo moments, two atmospheres and one transformation: from pain to freedom, from an ending to a new beginning."
       },
       "es": {
-        "description": "El primer acto, inspirado en «Berghain» de Rosalía, utiliza una estética oscura e intensa para explorar el final de una relación, el desamor y las emociones de la separación.\n\nEl segundo acto, inspirado en «La Perla», da paso a una atmósfera más ligera y luminosa que representa la libertad, el reencuentro con una misma, el amor propio y el empoderamiento femenino.\n\nDos momentos, dos atmósferas y una transformación: del dolor a la libertad, de un final a un nuevo comienzo."
+        "description": "El proyecto se divide en dos actos. El primero, inspirado en la canción «Berghain», presenta una estética oscura e intensa y explora el final de una relación, el dolor de la ruptura y los sentimientos que acompañan ese proceso.\n\nEl segundo acto, inspirado en la canción «La Perla», propone un cambio de atmósfera, con ligereza, libertad y una estética más luminosa. Representa el reencuentro consigo misma, la valoración del amor propio y el empoderamiento femenino.\n\nDos momentos, dos atmósferas y una transformación: del dolor a la libertad, del final a un nuevo comienzo."
       },
       "ca": {
-        "description": "El primer acte, inspirat en «Berghain» de Rosalía, utilitza una estètica fosca i intensa per explorar el final d’una relació, el desamor i les emocions de la separació.\n\nEl segon acte, inspirat en «La Perla», dona pas a una atmosfera més lleugera i lluminosa que representa la llibertat, el retrobament amb una mateixa, l’amor propi i l’empoderament femení.\n\nDos moments, dues atmosferes i una transformació: del dolor a la llibertat, d’un final a un nou començament."
+        "description": "El projecte es divideix en dos actes. El primer, inspirat en la cançó «Berghain», presenta una estètica fosca i intensa i explora el final d’una relació, el dolor de la ruptura i els sentiments que acompanyen aquest procés.\n\nEl segon acte, inspirat en la cançó «La Perla», proposa un canvi d’atmosfera, amb lleugeresa, llibertat i una estètica més lluminosa. Representa el retrobament amb ella mateixa, la valoració de l’amor propi i l’empoderament femení.\n\nDos moments, dues atmosferes i una transformació: del dolor a la llibertat, del final a un nou començament."
       }
     },
     "imageGroups": [
@@ -287,8 +287,8 @@ export const personalProjects = [
     "id": "personal-melanina",
     "slug": "melanina",
     "title": "Melanina: Mirrors of the Soul",
-    "category": "photography",
-    "description": "O documentário Melanina: Mirrors of the Soul apresenta as histórias de nove mulheres negras, que partilham as suas vivências, experiências e desafios ao longo da vida.\n\nOs seus testemunhos mostram diferentes realidades de ser mulher e negra na sociedade e abordam identidade, autoestima, beleza, racismo, discriminação e aceitação pessoal.\n\nAs histórias revelam como estas mulheres enfrentaram preconceitos, julgamentos e dificuldades por causa da cor da pele e da sua origem. Mostram também a importância de reconhecer a própria identidade, valorizar as raízes e sentir orgulho da sua ancestralidade.\n\nO filme dá espaço às emoções, às memórias e às experiências pessoais de cada mulher. Apesar da experiência partilhada de serem mulheres negras, cada uma tem uma história única.",
+    "category": "miniDocumentaries",
+    "description": "O minidocumentário Melanina: Mirrors of the Soul apresenta as histórias de nove mulheres negras, que partilham as suas vivências, experiências e desafios ao longo da vida.\n\nAtravés dos seus testemunhos, o minidocumentário mostra diferentes realidades de ser mulher e negra na sociedade, abordando questões relacionadas com a identidade, a autoestima, a beleza, o racismo, a discriminação e a aceitação pessoal.\n\nAs histórias revelam como estas mulheres enfrentaram situações de preconceito, julgamentos e dificuldades por causa da cor da sua pele e da sua origem. Ao mesmo tempo, mostram a importância de reconhecer a própria identidade, valorizar as raízes e sentir orgulho da sua ancestralidade.\n\nO minidocumentário também dá espaço às emoções, às memórias e às experiências pessoais de cada mulher, mostrando que, apesar de partilharem a experiência de serem mulheres negras, cada uma tem uma história única.",
     "coverImage": {
       "id": "melanina-cover",
       "src": "/assets/artistic-release/melanina/melanina-cover.jpg",
@@ -497,13 +497,13 @@ export const personalProjects = [
     "displayOrder": 6,
     "translations": {
       "en": {
-        "description": "The documentary Melanina: Mirrors of the Soul tells the stories of nine Black women who share their experiences and the challenges they have faced throughout their lives.\n\nTheir accounts show different realities of being a Black woman in society, exploring identity, self-esteem, beauty, racism, discrimination and self-acceptance.\n\nThey recount facing prejudice, judgment and hardship because of their skin colour and origins. Their stories also speak to the importance of recognising one's identity, valuing one's roots and taking pride in one's ancestry.\n\nThe film gives each woman space for her emotions, memories and personal experiences. They share the experience of being Black women, and each has a story of her own."
+        "description": "The mini-documentary Melanina: Mirrors of the Soul presents the stories of nine Black women who share what they have lived through, their experiences and the challenges they have faced throughout their lives.\n\nThrough their testimonies, the mini-documentary shows different realities of being a Black woman in society, addressing questions of identity, self-esteem, beauty, racism, discrimination and self-acceptance.\n\nTheir stories reveal how these women faced prejudice, judgment and difficulties because of their skin colour and their origins. At the same time, they show the importance of recognising their own identity, valuing their roots and taking pride in their ancestry.\n\nThe mini-documentary also gives space to each woman’s emotions, memories and personal experiences, showing that although they share the experience of being Black women, each has a unique story."
       },
       "es": {
-        "description": "El documental Melanina: Mirrors of the Soul presenta las historias de nueve mujeres negras que comparten sus vivencias y los desafíos que han afrontado a lo largo de su vida.\n\nSus testimonios muestran distintas realidades de ser mujer y negra en la sociedad y abordan la identidad, la autoestima, la belleza, el racismo, la discriminación y la autoaceptación.\n\nLas historias revelan cómo se enfrentaron a prejuicios, juicios y dificultades por el color de su piel y su origen. También muestran la importancia de reconocer la propia identidad, valorar las raíces y sentir orgullo por la ascendencia.\n\nLa película da espacio a las emociones, los recuerdos y las experiencias personales de cada mujer. Comparten la experiencia de ser mujeres negras y cada una tiene una historia propia."
+        "description": "El minidocumental Melanina: Mirrors of the Soul presenta las historias de nueve mujeres negras que comparten sus vivencias, experiencias y desafíos a lo largo de la vida.\n\nA través de sus testimonios, el minidocumental muestra diferentes realidades de ser mujer y negra en la sociedad y aborda cuestiones relacionadas con la identidad, la autoestima, la belleza, el racismo, la discriminación y la aceptación personal.\n\nLas historias revelan cómo estas mujeres afrontaron situaciones de prejuicio, juicios y dificultades por el color de su piel y su origen. Al mismo tiempo, muestran la importancia de reconocer la propia identidad, valorar las raíces y sentir orgullo de su ascendencia.\n\nEl minidocumental también da espacio a las emociones, los recuerdos y las experiencias personales de cada mujer, mostrando que, aunque comparten la experiencia de ser mujeres negras, cada una tiene una historia única."
       },
       "ca": {
-        "description": "El documental Melanina: Mirrors of the Soul presenta les històries de nou dones negres que comparteixen les seves vivències i els reptes que han afrontat al llarg de la vida.\n\nEls seus testimonis mostren diferents realitats de ser dona i negra en la societat i aborden la identitat, l’autoestima, la bellesa, el racisme, la discriminació i l’autoacceptació.\n\nLes històries revelen com van afrontar prejudicis, judicis i dificultats pel color de la pell i el seu origen. També mostren la importància de reconèixer la pròpia identitat, valorar les arrels i sentir orgull de l’ascendència.\n\nLa pel·lícula dona espai a les emocions, els records i les experiències personals de cada dona. Comparteixen l’experiència de ser dones negres i cadascuna té una història pròpia."
+        "description": "El minidocumental Melanina: Mirrors of the Soul presenta les històries de nou dones negres que comparteixen les seves vivències, experiències i reptes al llarg de la vida.\n\nA través dels seus testimonis, el minidocumental mostra diferents realitats de ser dona i negra en la societat i aborda qüestions relacionades amb la identitat, l’autoestima, la bellesa, el racisme, la discriminació i l’acceptació personal.\n\nLes històries revelen com aquestes dones es van enfrontar a situacions de prejudici, judicis i dificultats pel color de la pell i pel seu origen. Alhora, mostren la importància de reconèixer la pròpia identitat, valorar les arrels i sentir orgull de la seva ascendència.\n\nEl minidocumental també dona espai a les emocions, els records i les experiències personals de cada dona, i mostra que, tot i compartir l’experiència de ser dones negres, cadascuna té una història única."
       }
     }
   },
@@ -512,7 +512,7 @@ export const personalProjects = [
     "slug": "pure-colours",
     "title": "Pure Colours",
     "category": "fashion",
-    "description": "Pure Colours é um projeto fotográfico que explora a intensidade das cores para celebrar e enaltecer a beleza da pele negra. Nasceu da vontade de questionar a ideia de que pessoas negras precisam estar associadas a determinadas paletas ou estéticas e de mostrar que é possível ser negro, colorido, vibrante e expressivo.\n\nInspirado no trabalho do fotógrafo brasileiro Rafael Pavarotti, o projeto combina uma estética editorial com cores intensas em composições divertidas, ousadas e cheias de personalidade. Uma celebração da diversidade, da identidade e da liberdade de expressão através da fotografia.",
+    "description": "Pure Colours é um projeto fotográfico que explora a intensidade das cores como forma de celebrar e enaltecer a beleza da pele negra. A proposta nasceu da vontade de desconstruir a ideia de que pessoas negras precisam estar associadas apenas a determinadas paletas ou estéticas, mostrando que é possível ser negro, colorido, vibrante e expressivo.\n\nInspirado no trabalho do fotógrafo brasileiro Rafael Pavarotti, o projeto combina uma estética editorial com cores intensas, criando composições divertidas, ousadas e cheias de personalidade. Uma celebração da diversidade, da identidade e da liberdade de expressão através da fotografia.",
     "coverImage": {
       "id": "pure-colours-05",
       "src": "/assets/artistic-release/pure-colours/pure-colours-05.jpg",
@@ -761,13 +761,13 @@ export const personalProjects = [
     "displayOrder": 5,
     "translations": {
       "en": {
-        "description": "Pure Colours uses the intensity of colour to celebrate the beauty of Black skin. The project grew from a desire to challenge the idea that Black people belong within certain palettes or aesthetics and to show how colourful, vibrant and expressive Black identity can be.\n\nInspired by Brazilian photographer Rafael Pavarotti, the project combines an editorial aesthetic with intense colours in playful, bold compositions full of personality. It celebrates diversity, identity and freedom of expression through photography."
+        "description": "Pure Colours is a photographic project that explores the intensity of colour as a way to celebrate and honour the beauty of Black skin. The idea grew from a desire to deconstruct the notion that Black people should be associated only with particular palettes or aesthetics, showing that it is possible to be Black, colourful, vibrant and expressive.\n\nInspired by the work of Brazilian photographer Rafael Pavarotti, the project combines an editorial aesthetic with intense colours, creating playful, bold compositions full of personality. A celebration of diversity, identity and freedom of expression through photography."
       },
       "es": {
-        "description": "Pure Colours explora la intensidad del color para celebrar y realzar la belleza de la piel negra. Nació del deseo de cuestionar la idea de que las personas negras deben asociarse con determinadas paletas o estéticas y de mostrar que la identidad negra puede ser colorida, vibrante y expresiva.\n\nInspirado en el fotógrafo brasileño Rafael Pavarotti, el proyecto combina una estética editorial con colores intensos en composiciones divertidas, atrevidas y llenas de personalidad. Celebra la diversidad, la identidad y la libertad de expresión a través de la fotografía."
+        "description": "Pure Colours es un proyecto fotográfico que explora la intensidad de los colores como forma de celebrar y ensalzar la belleza de la piel negra. La propuesta nació del deseo de deconstruir la idea de que las personas negras solo deben asociarse a determinadas paletas o estéticas, mostrando que es posible ser negro, colorido, vibrante y expresivo.\n\nInspirado en el trabajo del fotógrafo brasileño Rafael Pavarotti, el proyecto combina una estética editorial con colores intensos y crea composiciones divertidas, atrevidas y llenas de personalidad. Una celebración de la diversidad, la identidad y la libertad de expresión a través de la fotografía."
       },
       "ca": {
-        "description": "Pure Colours explora la intensitat del color per celebrar i realçar la bellesa de la pell negra. Va néixer del desig de qüestionar la idea que les persones negres s’han d’associar amb determinades paletes o estètiques i de mostrar que la identitat negra pot ser acolorida, vibrant i expressiva.\n\nInspirat en el fotògraf brasiler Rafael Pavarotti, el projecte combina una estètica editorial amb colors intensos en composicions divertides, atrevides i plenes de personalitat. Celebra la diversitat, la identitat i la llibertat d’expressió a través de la fotografia."
+        "description": "Pure Colours és un projecte fotogràfic que explora la intensitat dels colors com a manera de celebrar i enaltir la bellesa de la pell negra. La proposta va néixer de la voluntat de desconstruir la idea que les persones negres només s’han d’associar a determinades paletes o estètiques, i mostra que és possible ser negre, acolorit, vibrant i expressiu.\n\nInspirat en l’obra del fotògraf brasiler Rafael Pavarotti, el projecte combina una estètica editorial amb colors intensos i crea composicions divertides, agosarades i plenes de personalitat. Una celebració de la diversitat, la identitat i la llibertat d’expressió a través de la fotografia."
       }
     }
   },
@@ -776,7 +776,7 @@ export const personalProjects = [
     "slug": "whats-your-story",
     "title": "What's Your Story?",
     "category": "miniDocumentaries",
-    "description": "Dirigido e filmado por Marina Silva Rodrigues, artista e fotógrafa brasileira que conheceu o projeto What's Your Story? em um de seus eventos e nunca mais se afastou.\n\nEste documentário de 60 segundos é sua resposta artística ao que testemunhou: pessoas desconhecidas que pararam, pegaram um pincel e pintaram suas próprias histórias, sem perceber que, através da arte, também completavam as histórias umas das outras.\n\nUm filme sobre What's Your Story?, projeto de Amanda Araújo e Prëo, dois artistas brasileiros que levam a arte para diferentes partes do mundo.",
+    "description": "Dirigido e filmado por Marina Silva Rodrigues — artista e fotógrafa brasileira que conheceu o projeto What's Your Story? em um de seus eventos e nunca mais se afastou.\n\nEste minidocumentário de 60 segundos é sua resposta artística ao que testemunhou: pessoas desconhecidas que pararam, pegaram um pincel e pintaram suas próprias histórias — sem perceber que, através da arte, também estavam completando as histórias umas das outras.\n\nUm filme sobre o What's Your Story?, um projeto de Amanda Araújo e Prëo, dois artistas brasileiros que levam a arte para diferentes partes do mundo.",
     "coverImage": {
       "id": "whats-your-story-03",
       "src": "/assets/artistic-release/whats-your-story/whats-your-story-03.jpg",
@@ -1030,22 +1030,22 @@ export const personalProjects = [
     "displayOrder": 2,
     "translations": {
       "en": {
-        "description": "Directed and filmed by Marina Silva Rodrigues, a Brazilian artist and photographer who first encountered What's Your Story? at one of its events and has stayed close to the project ever since.\n\nThis 60-second documentary is her artistic response to what she witnessed: strangers stopped, picked up a brush and painted their own stories, unaware that through art they were also completing one another’s stories.\n\nA film about What's Your Story?, a project by Amanda Araújo and Prëo, two Brazilian artists who bring art to different parts of the world."
+        "description": "Directed and filmed by Marina Silva Rodrigues — a Brazilian artist and photographer who discovered the What's Your Story? project at one of its events and has stayed close to it ever since.\n\nThis 60-second mini-documentary is her artistic response to what she witnessed: strangers stopped, picked up a brush and painted their own stories — without realising that, through art, they were also completing one another’s stories.\n\nA film about What's Your Story?, a project by Amanda Araújo and Prëo, two Brazilian artists who bring art to different parts of the world."
       },
       "es": {
-        "description": "Dirigido y filmado por Marina Silva Rodrigues, artista y fotógrafa brasileña que conoció What's Your Story? en uno de sus eventos y desde entonces ha seguido vinculada al proyecto.\n\nEste documental de 60 segundos es su respuesta artística a lo que presenció: personas desconocidas que se detuvieron, tomaron un pincel y pintaron sus propias historias, sin darse cuenta de que a través del arte también completaban las historias de las demás.\n\nUna película sobre What's Your Story?, un proyecto de Amanda Araújo y Prëo, dos artistas brasileños que llevan el arte a distintas partes del mundo."
+        "description": "Dirigido y filmado por Marina Silva Rodrigues — artista y fotógrafa brasileña que conoció el proyecto What's Your Story? en uno de sus eventos y desde entonces siguió vinculada a él.\n\nEste minidocumental de 60 segundos es su respuesta artística a lo que presenció: personas desconocidas que se detuvieron, tomaron un pincel y pintaron sus propias historias — sin darse cuenta de que, a través del arte, también estaban completando las historias de las demás.\n\nUna película sobre What's Your Story?, un proyecto de Amanda Araújo y Prëo, dos artistas brasileños que llevan el arte a distintas partes del mundo."
       },
       "ca": {
-        "description": "Dirigit i filmat per Marina Silva Rodrigues, artista i fotògrafa brasilera que va conèixer What's Your Story? en un dels seus esdeveniments i des d’aleshores s’ha mantingut a prop del projecte.\n\nAquest documental de 60 segons és la seva resposta artística al que va presenciar: persones desconegudes que es van aturar, van agafar un pinzell i van pintar les seves pròpies històries, sense adonar-se que a través de l’art també completaven les històries de les altres.\n\nUna pel·lícula sobre What's Your Story?, un projecte d’Amanda Araújo i Prëo, dos artistes brasilers que porten l’art a diferents parts del món."
+        "description": "Dirigit i filmat per Marina Silva Rodrigues — artista i fotògrafa brasilera que va conèixer el projecte What's Your Story? en un dels seus esdeveniments i des d’aleshores hi ha continuat vinculada.\n\nAquest minidocumental de 60 segons és la seva resposta artística al que va presenciar: persones desconegudes que es van aturar, van agafar un pinzell i van pintar les seves pròpies històries — sense adonar-se que, a través de l’art, també estaven completant les històries les unes de les altres.\n\nUn film sobre What's Your Story?, un projecte d’Amanda Araújo i Prëo, dos artistes brasilers que porten l’art a diverses parts del món."
       }
     }
   },
   {
     "id": "personal-ticiani",
     "slug": "ticiani",
-    "title": "Ticiani: The Renaissance of Popstar",
-    "category": "miniDocumentary",
-    "description": "Este projeto fotográfico deu origem a um documentário sobre Ticiani Carriel, conhecida como Tici, e sua trajetória de renascimento por meio da moda. Ao visitar diferentes lugares, ela revisita memórias que revelam as influências e referências que ajudaram a construir sua identidade.",
+    "title": "The Renaissance of a Popstar",
+    "category": "miniDocumentaries",
+    "description": "The Renaissance of a Popstar é um projeto fotográfico que também deu origem à criação de um minidocumentário. A obra conta a história de Ticiani Carriel, conhecida como Tici, e sua jornada de renascimento por meio da moda. Ao longo do projeto, ela percorre diferentes lugares e revisita memórias que revelam as influências e referências mais profundas que contribuíram para a construção de sua identidade.",
     "coverImage": {
       "id": "ticiani-03",
       "src": "/assets/artistic-release/ticiani/ticiani-03.jpg",
@@ -1239,22 +1239,25 @@ export const personalProjects = [
     "displayOrder": 3,
     "translations": {
       "en": {
-        "description": "This photographic project led to a documentary about Ticiani Carriel, known as Tici, and her journey of rebirth through fashion. As she visits different places, she revisits memories that reveal the influences and references that helped shape her identity."
+        "description": "The Renaissance of a Popstar is a photographic project that also led to the creation of a mini-documentary. The work tells the story of Ticiani Carriel, known as Tici, and her journey of rebirth through fashion. Over the course of the project, she travels to different places and revisits memories that reveal the deeper influences and references that helped shape her identity.",
+        "title": "The Renaissance of a Popstar"
       },
       "es": {
-        "description": "Este proyecto fotográfico dio lugar a un documental sobre Ticiani Carriel, conocida como Tici, y su viaje de renacimiento a través de la moda. Al visitar distintos lugares, recupera recuerdos que revelan las influencias y referencias que contribuyeron a formar su identidad."
+        "description": "The Renaissance of a Popstar es un proyecto fotográfico que también dio origen a un minidocumental. La obra cuenta la historia de Ticiani Carriel, conocida como Tici, y su viaje de renacimiento a través de la moda. A lo largo del proyecto, recorre distintos lugares y revisita recuerdos que revelan las influencias y referencias más profundas que contribuyeron a construir su identidad.",
+        "title": "The Renaissance of a Popstar"
       },
       "ca": {
-        "description": "Aquest projecte fotogràfic va donar lloc a un documental sobre Ticiani Carriel, coneguda com a Tici, i el seu recorregut de renaixement a través de la moda. En visitar diferents llocs, recupera records que revelen les influències i els referents que van ajudar a forjar la seva identitat."
+        "description": "The Renaissance of a Popstar és un projecte fotogràfic que també va donar lloc a la creació d’un minidocumental. L’obra explica la història de Ticiani Carriel, coneguda com a Tici, i el seu camí de renaixement a través de la moda. Al llarg del projecte, recorre llocs diferents i revisita records que revelen les influències i referències més profundes que van contribuir a construir la seva identitat.",
+        "title": "The Renaissance of a Popstar"
       }
     }
   },
   {
     "id": "personal-danilo-pride-2026",
     "slug": "danilo-pride-2026",
-    "title": "Danilo: Pride 2026",
+    "title": "Danilo - Pride 2026",
     "category": "miniDocumentaries",
-    "description": "Projeto fotográfico e minidocumentário desenvolvido especialmente para o Mês do Orgulho, tendo como protagonista Danilo, meu melhor amigo.\n\nAtravés da fotografia e da linguagem documental, o projeto retrata sua trajetória pessoal, explorando suas vivências como homem gay e a relação com a arte drag, presente em diferentes momentos de sua história e na construção de sua identidade.\n\nUma narrativa visual e intimista sobre identidade, expressão artística, liberdade e representatividade, que dá espaço à sua história e celebra a diversidade através da arte.",
+    "description": "Projeto fotográfico e minidocumentário desenvolvido especialmente para o Mês do Orgulho, tendo como protagonista Danilo, meu melhor amigo.\n\nAtravés da fotografia e da linguagem documental, o projeto retrata sua trajetória pessoal, explorando suas vivências como homem gay e a relação com a arte drag, presente em diferentes momentos de sua história e na construção de sua identidade.\n\nUma narrativa visual e intimista sobre identidade, expressão artística, liberdade e representatividade, que busca dar espaço à sua história e celebrar a diversidade através da arte.",
     "coverImage": {
       "id": "danilo-04",
       "src": "/assets/artistic-release/danilo/danilo-04.jpg",
@@ -1408,13 +1411,13 @@ export const personalProjects = [
     "displayOrder": 4,
     "translations": {
       "en": {
-        "description": "A photography project and mini-documentary created for Pride Month, featuring my best friend, Danilo.\n\nThrough photography and documentary film, the project follows his personal journey, exploring his experiences as a gay man and his relationship with drag, an art form that has been part of his life at different times and helped shape his identity.\n\nAn intimate visual narrative about identity, artistic expression, freedom and representation that gives his story space and celebrates diversity through art."
+        "description": "A photographic project and mini-documentary developed especially for Pride Month, featuring Danilo, my best friend.\n\nThrough photography and documentary storytelling, the project traces his personal journey, exploring his experiences as a gay man and his relationship with drag art, which has been present at different points in his life and in the shaping of his identity.\n\nAn intimate visual narrative about identity, artistic expression, freedom and representation, which seeks to give his story space and celebrate diversity through art."
       },
       "es": {
-        "description": "Proyecto fotográfico y minidocumental creado para el Mes del Orgullo, protagonizado por mi mejor amigo, Danilo.\n\nA través de la fotografía y el lenguaje documental, el proyecto recorre su trayectoria personal, sus vivencias como hombre gay y su relación con el arte drag, presente en distintos momentos de su historia y en la construcción de su identidad.\n\nUna narrativa visual e íntima sobre identidad, expresión artística, libertad y representación que da espacio a su historia y celebra la diversidad a través del arte."
+        "description": "Proyecto fotográfico y minidocumental desarrollado especialmente para el Mes del Orgullo, con Danilo, mi mejor amigo, como protagonista.\n\nA través de la fotografía y el lenguaje documental, el proyecto retrata su trayectoria personal y explora sus vivencias como hombre gay y su relación con el arte drag, presente en diferentes momentos de su historia y en la construcción de su identidad.\n\nUna narrativa visual e intimista sobre identidad, expresión artística, libertad y representatividad, que busca dar espacio a su historia y celebrar la diversidad a través del arte."
       },
       "ca": {
-        "description": "Projecte fotogràfic i minidocumental creat per al Mes de l’Orgull, protagonitzat pel meu millor amic, en Danilo.\n\nA través de la fotografia i el llenguatge documental, el projecte recorre la seva trajectòria personal, les vivències com a home gai i la relació amb l’art drag, present en diferents moments de la seva història i en la construcció de la seva identitat.\n\nUna narrativa visual i íntima sobre identitat, expressió artística, llibertat i representació que dona espai a la seva història i celebra la diversitat a través de l’art."
+        "description": "Projecte fotogràfic i minidocumental desenvolupat especialment per al Mes de l’Orgull, amb en Danilo, el meu millor amic, com a protagonista.\n\nA través de la fotografia i del llenguatge documental, el projecte retrata la seva trajectòria personal i explora les seves vivències com a home gai i la relació amb l’art drag, present en diferents moments de la seva història i en la construcció de la seva identitat.\n\nUna narrativa visual i intimista sobre identitat, expressió artística, llibertat i representativitat, que busca donar espai a la seva història i celebrar la diversitat a través de l’art."
       }
     }
   },
@@ -1426,19 +1429,19 @@ export const personalProjects = [
     "displayOrder": 2,
     "status": "published",
     "releaseAuthorized": true,
-    "description": "Revista espanhola de moda.",
+    "description": "A Vrse é uma revista espanhola de moda. Nesta edição, publica o ensaio The Renaissance of a Popstar, em que Marina Rodrigues fotografa a jornada de renascimento de Ticiani pela moda. A revista também apresenta a trajetória da fotógrafa e as referências que marcam seu olhar: o cinema urbano, a arte urbana, a cultura hip-hop e o streetwear.",
     "translations": {
       "en": {
-        "description": "Spanish fashion magazine.",
-        "subtitle": "VRSE — Spanish fashion magazine"
+        "description": "Vrse is a Spanish fashion magazine. This issue features The Renaissance of a Popstar, Marina Rodrigues’s photographic portrayal of Ticiani’s journey of rebirth through fashion. The magazine also introduces the photographer’s career and the influences that shape her work: urban cinema, street art, hip-hop culture and streetwear.",
+        "subtitle": "Vrse - Spanish fashion magazine"
       },
       "es": {
-        "description": "Revista española de moda.",
-        "subtitle": "VRSE — Revista española de moda"
+        "description": "Vrse es una revista española de moda. En este número publica The Renaissance of a Popstar, un reportaje fotográfico en el que Marina Rodrigues retrata el renacimiento de Ticiani a través de la moda. La revista también presenta la trayectoria de la fotógrafa y los referentes que marcan su mirada: el cine urbano, el arte urbano, la cultura hip-hop y el streetwear.",
+        "subtitle": "Vrse - Revista de moda española"
       },
       "ca": {
-        "description": "Revista espanyola de moda.",
-        "subtitle": "VRSE — Revista espanyola de moda"
+        "description": "Vrse és una revista espanyola de moda. En aquest número publica The Renaissance of a Popstar, un reportatge fotogràfic en què Marina Rodrigues retrata el renaixement de la Ticiani a través de la moda. La revista també presenta la trajectòria de la fotògrafa i els referents que marquen la seva mirada: el cinema urbà, l’art urbà, la cultura hip-hop i el streetwear.",
+        "subtitle": "Vrse - Revista de moda espanyola"
       }
     },
     "coverImage": {
@@ -1643,7 +1646,7 @@ export const personalProjects = [
         }
       }
     ],
-    "subtitle": "VRSE — Revista espanhola de moda"
+    "subtitle": "Vrse - Revista de moda espanhola"
   },
   {
     "id": "editorial-selin",
@@ -1653,19 +1656,19 @@ export const personalProjects = [
     "displayOrder": 3,
     "status": "published",
     "releaseAuthorized": true,
-    "description": "Revista editorial neerlandesa.",
+    "description": "A Selin é uma revista de moda e beleza sediada em Amsterdã que conta histórias de pessoas de diferentes origens e idades e valoriza suas perspectivas. Nesta edição, uma fotografia de Melanina ocupa a capa e leva ao público da revista um projeto centrado nas vivências de mulheres negras.",
     "translations": {
       "en": {
-        "description": "Dutch editorial magazine.",
-        "subtitle": "Dutch editorial magazine"
+        "description": "Selin is an Amsterdam-based fashion and beauty magazine that tells the stories of people of different backgrounds and ages and values their perspectives. In this issue, a photograph from Melanina appears on the cover, introducing the magazine’s readers to a project centred on Black women’s lived experiences.",
+        "subtitle": "Selin - Dutch editorial magazine"
       },
       "es": {
-        "description": "Revista editorial neerlandesa.",
-        "subtitle": "Revista editorial neerlandesa"
+        "description": "Selin es una revista de moda y belleza con sede en Ámsterdam que cuenta historias de personas de distintos orígenes y edades y valora sus perspectivas. En este número, una fotografía de Melanina ocupa la portada y acerca al público de la revista un proyecto centrado en las vivencias de mujeres negras.",
+        "subtitle": "Selin - Revista editorial holandesa"
       },
       "ca": {
-        "description": "Revista editorial neerlandesa.",
-        "subtitle": "Revista editorial neerlandesa"
+        "description": "Selin és una revista de moda i bellesa amb seu a Amsterdam que explica històries de persones de procedències i edats diverses i valora els seus punts de vista. En aquest número, una fotografia de Melanina ocupa la portada i acosta al públic de la revista un projecte centrat en les vivències de dones negres.",
+        "subtitle": "Selin - Revista editorial holandesa"
       }
     },
     "coverImage": {
@@ -1870,7 +1873,7 @@ export const personalProjects = [
         }
       }
     ],
-    "subtitle": "Revista editorial neerlandesa",
+    "subtitle": "Selin - Revista editorial holandesa",
     "externalLinks": [
       {
         "labelKey": "projects.external.selinIssue",
@@ -1890,38 +1893,38 @@ export const personalProjects = [
     "displayOrder": 1,
     "status": "published",
     "releaseAuthorized": true,
-    "description": "A equipe editorial do PhotoVogue selecionou “The Renaissance of a Popstar”, fotografia de Marina Rodrigues do ensaio com Ticiani. A imagem integra o acervo do PhotoVogue na Vogue.com e está disponível no perfil público da fotógrafa.\n\nO PhotoVogue é a plataforma de fotografia da Vogue. Fotógrafos de todo o mundo podem enviar trabalhos autorais para avaliação editorial. As imagens aprovadas passam a integrar o portfólio público de cada autor na plataforma.\n\nNatural de Santos, São Paulo, Marina é fotógrafa e artista visual. Seu trabalho conecta a cultura urbana e a moda de rua a uma linguagem cinematográfica inspirada pelo rap e pelo hip-hop.",
+    "description": "A equipe editorial do PhotoVogue selecionou duas fotografias de Marina Rodrigues do ensaio com Ticiani, “The Renaissance of a Popstar”. As imagens integram o acervo do PhotoVogue na Vogue.com e estão disponíveis no perfil público da fotógrafa.\n\nO PhotoVogue é a plataforma de fotografia da Vogue. Fotógrafos de todo o mundo podem enviar trabalhos autorais para avaliação editorial. As imagens aprovadas passam a integrar o portfólio público de cada autor na plataforma.\n\nNatural de Santos, São Paulo, Marina é fotógrafa e artista visual. Seu trabalho conecta a cultura urbana e a moda de rua a uma linguagem cinematográfica inspirada pelo rap e pelo hip-hop.",
     "translations": {
       "en": {
-        "description": "PhotoVogue’s editors selected “The Renaissance of a Popstar”, a photograph by Marina Rodrigues from her shoot with Ticiani. The image is part of the PhotoVogue archive on Vogue.com and appears in her public profile.\n\nPhotoVogue is Vogue’s photography platform. Photographers around the world can submit their original work for editorial review. Approved images appear in each photographer’s public portfolio on the platform.\n\nBorn in Santos, São Paulo, Marina is a photographer and visual artist. Her work connects urban culture and street fashion with a cinematic style inspired by rap and hip-hop.",
-        "subtitle": "Photograph selected for the Vogue.com archive"
+        "description": "PhotoVogue’s editors selected two photographs by Marina Rodrigues from “The Renaissance of a Popstar”, her shoot with Ticiani. The images are part of the PhotoVogue archive on Vogue.com and appear in her public profile.\n\nPhotoVogue is Vogue’s photography platform. Photographers around the world can submit their original work for editorial review. Approved images appear in each photographer’s public portfolio on the platform.\n\nBorn in Santos, São Paulo, Marina is a photographer and visual artist. Her work connects urban culture and street fashion with a cinematic style inspired by rap and hip-hop.",
+        "subtitle": "Two photographs selected for the Vogue.com archive"
       },
       "es": {
-        "description": "El equipo editorial de PhotoVogue seleccionó «The Renaissance of a Popstar», una fotografía de Marina Rodrigues de su sesión con Ticiani. La imagen forma parte del archivo de PhotoVogue en Vogue.com y se puede ver en el perfil público de la fotógrafa.\n\nPhotoVogue es la plataforma de fotografía de Vogue. Fotógrafos de todo el mundo pueden enviar sus obras originales para que el equipo editorial las valore. Las imágenes aprobadas se incorporan al porfolio público de cada autor en la plataforma.\n\nMarina nació en Santos, São Paulo, y es fotógrafa y artista visual. Su trabajo conecta la cultura urbana y la moda de calle con un lenguaje cinematográfico inspirado en el rap y el hiphop.",
-        "subtitle": "Fotografía seleccionada para el archivo de Vogue.com"
+        "description": "El equipo editorial de PhotoVogue seleccionó dos fotografías de Marina Rodrigues de «The Renaissance of a Popstar», su sesión con Ticiani. Las imágenes forman parte del archivo de PhotoVogue en Vogue.com y se pueden ver en el perfil público de la fotógrafa.\n\nPhotoVogue es la plataforma de fotografía de Vogue. Fotógrafos de todo el mundo pueden enviar sus obras originales para que el equipo editorial las valore. Las imágenes aprobadas se incorporan al porfolio público de cada autor en la plataforma.\n\nMarina nació en Santos, São Paulo, y es fotógrafa y artista visual. Su trabajo conecta la cultura urbana y la moda de calle con un lenguaje cinematográfico inspirado en el rap y el hiphop.",
+        "subtitle": "Dos fotografías seleccionadas para el archivo de Vogue.com"
       },
       "ca": {
-        "description": "L’equip editorial de PhotoVogue va seleccionar «The Renaissance of a Popstar», una fotografia de Marina Rodrigues de la seva sessió amb Ticiani. La imatge forma part de l’arxiu de PhotoVogue a Vogue.com i es pot veure al perfil públic de la fotògrafa.\n\nPhotoVogue és la plataforma de fotografia de Vogue. Fotògrafs d’arreu del món hi poden enviar obra pròpia perquè l’equip editorial la valori. Les imatges aprovades s’incorporen al portafolis públic de cada autor a la plataforma.\n\nNascuda a Santos, São Paulo, Marina és fotògrafa i artista visual. La seva obra connecta la cultura urbana i la moda de carrer amb un llenguatge cinematogràfic inspirat en el rap i el hip-hop.",
-        "subtitle": "Fotografia seleccionada per a l’arxiu de Vogue.com"
+        "description": "L’equip editorial de PhotoVogue va seleccionar dues fotografies de Marina Rodrigues de «The Renaissance of a Popstar», la seva sessió amb Ticiani. Les imatges formen part de l’arxiu de PhotoVogue a Vogue.com i es poden veure al perfil públic de la fotògrafa.\n\nPhotoVogue és la plataforma de fotografia de Vogue. Fotògrafs d’arreu del món hi poden enviar obra pròpia perquè l’equip editorial la valori. Les imatges aprovades s’incorporen al portafolis públic de cada autor a la plataforma.\n\nNascuda a Santos, São Paulo, Marina és fotògrafa i artista visual. La seva obra connecta la cultura urbana i la moda de carrer amb un llenguatge cinematogràfic inspirat en el rap i el hip-hop.",
+        "subtitle": "Dues fotografies seleccionades per a l’arxiu de Vogue.com"
       }
     },
     "coverImage": {
-      "id": "vogue-01",
-      "src": "/assets/artistic-release/vogue/vogue-01.jpg",
-      "small": "/assets/artistic-release/vogue/vogue-01-640.jpg",
-      "width": 983,
-      "height": 1400,
-      "smallWidth": 350,
-      "alt": "Captura do PhotoVogue com fotografia de Ticiani de amarelo diante de um mural, creditada a Marina Rodrigues",
+      "id": "vogue-02",
+      "src": "/assets/artistic-release/vogue/vogue-02.jpg",
+      "small": "/assets/artistic-release/vogue/vogue-02-640.jpg",
+      "width": 1202,
+      "height": 1800,
+      "smallWidth": 427,
+      "alt": "Ticiani veste amarelo diante de um mural colorido, em fotografia de Marina Rodrigues publicada no PhotoVogue.",
       "translations": {
         "en": {
-          "alt": "PhotoVogue screenshot of Ticiani in yellow in front of a mural, credited to Marina Rodrigues"
+          "alt": "Ticiani wears yellow in front of a colourful mural in Marina Rodrigues’s photograph published on PhotoVogue."
         },
         "es": {
-          "alt": "Captura de PhotoVogue con Ticiani de amarillo ante un mural, acreditada a Marina Rodrigues"
+          "alt": "Ticiani viste de amarillo ante un mural colorido en la fotografía de Marina Rodrigues publicada en PhotoVogue."
         },
         "ca": {
-          "alt": "Captura de PhotoVogue amb Ticiani de groc davant d’un mural, acreditada a Marina Rodrigues"
+          "alt": "Ticiani va de groc davant d’un mural ple de color en la fotografia de Marina Rodrigues publicada a PhotoVogue."
         }
       }
     },
@@ -1944,7 +1947,29 @@ export const personalProjects = [
           "ca": {
             "alt": "Ticiani va de groc davant d’un mural ple de color en la fotografia de Marina Rodrigues publicada a PhotoVogue."
           }
-        }
+        },
+        "officialUrl": "https://www.vogue.com/photovogue/photographers/417719/gallery#5711979"
+      },
+      {
+        "id": "vogue-approved-5736576",
+        "src": "/assets/artistic-release/vogue/vogue-approved-5736576.webp",
+        "small": "/assets/artistic-release/vogue/vogue-approved-5736576-640.webp",
+        "width": 1313,
+        "height": 1978,
+        "smallWidth": 640,
+        "alt": "Mãos com anéis e pulseiras apoiadas sobre um móvel, em fotografia de Marina Rodrigues selecionada pela PhotoVogue.",
+        "translations": {
+          "en": {
+            "alt": "Hands wearing rings and bracelets resting on a piece of furniture, in Marina Rodrigues’s photograph selected by PhotoVogue."
+          },
+          "es": {
+            "alt": "Manos con anillos y pulseras apoyadas sobre un mueble, en una fotografía de Marina Rodrigues seleccionada por PhotoVogue."
+          },
+          "ca": {
+            "alt": "Mans amb anells i polseres recolzades sobre un moble, en una fotografia de Marina Rodrigues seleccionada per PhotoVogue."
+          }
+        },
+        "officialUrl": "https://www.vogue.com/photovogue/photographers/417719/gallery#5736576"
       },
       {
         "id": "vogue-01",
@@ -1967,13 +1992,33 @@ export const personalProjects = [
         }
       }
     ],
-    "subtitle": "Fotografia selecionada para o acervo da Vogue.com",
+    "subtitle": "Duas fotografias selecionadas para o acervo da Vogue.com",
     "externalLinks": [
       {
-        "labelKey": "projects.external.photoVogue",
-        "url": "https://www.vogue.com/photovogue/photographers/417719/gallery#5711979"
+        "labelKey": "projects.photoVogue.profileLink",
+        "url": "https://www.vogue.com/photovogue/photographers/417719"
       }
-    ]
+    ],
+    "photoVogueProfile": {
+      "id": "vogue-profile",
+      "src": "/assets/artistic-release/vogue/vogue-profile.webp",
+      "small": "/assets/artistic-release/vogue/vogue-profile-640.webp",
+      "width": 1600,
+      "height": 857,
+      "smallWidth": 640,
+      "alt": "Perfil oficial de Marina Rodrigues na PhotoVogue.",
+      "translations": {
+        "en": {
+          "alt": "Marina Rodrigues’s official profile on PhotoVogue."
+        },
+        "es": {
+          "alt": "Perfil oficial de Marina Rodrigues en PhotoVogue."
+        },
+        "ca": {
+          "alt": "Perfil oficial de Marina Rodrigues a PhotoVogue."
+        }
+      }
+    }
   },
   {
     "id": "editorial-mudar",
@@ -1983,23 +2028,23 @@ export const personalProjects = [
     "displayOrder": 1,
     "status": "published",
     "releaseAuthorized": true,
-    "description": "A série retrata a rotina de uma mulher brasileira disposta a ir além. Lorena, nascida no Rio de Janeiro, encontra em Barcelona a oportunidade de florescer em uma nova carreira profissional. Ao atravessar as diversas fases da experiência de uma mulher imigrante, decide enfrentar a decisão de mudar.\n\nUm ato de coragem, silêncio e luta diária, onde mudar deixa de ser escolha e se afirma como decisão.",
+    "description": "A série retrata a rotina de uma mulher brasileira disposta a ir além.\n\nLorena, nascida no Rio de Janeiro, encontra em Barcelona a oportunidade de florescer em uma nova carreira profissional. Ao atravessar as diversas fases da experiência de uma mulher imigrante, decide enfrentar a decisão de mudar.\n\nUm ato de coragem, silêncio e luta diária, onde mudar deixa de ser escolha e se afirma como decisão.",
     "translations": {
       "en": {
-        "description": "The series follows the daily life of a Brazilian woman determined to go further. Born in Rio de Janeiro, Lorena finds an opportunity to build a new career in Barcelona. As she goes through the different stages of life as an immigrant woman, she faces the decision to change.\n\nAn act of courage, silence and daily struggle, where change becomes a deliberate decision.",
-        "awardDetails": "The project was selected for the photography competition organised by the Brazilian Embassy in Madrid, where it received an honourable mention.\n\nThis recognition marks my first entry in a photography competition, during my first year working full-time in the audiovisual field. It reinforces my commitment to photography as an artistic and narrative language and marks an important step in developing my personal work.",
+        "description": "The series portrays the daily life of a Brazilian woman willing to go further.\n\nBorn in Rio de Janeiro, Lorena finds in Barcelona the opportunity to flourish in a new career. As she goes through the different stages of life as an immigrant woman, she decides to face the decision to change.\n\nAn act of courage, silence and daily struggle, where changing ceases to be a choice and asserts itself as a decision.",
+        "awardDetails": "The project was selected to take part in the photography competition organised by the Brazilian Embassy in Madrid, where the work presented received an honourable mention.\n\nThis recognition represents an important milestone in my professional career, especially because it marks my first participation in a photography competition during my first year of full-time dedication to the audiovisual field.\n\nAn achievement that reinforces my commitment to photography as an artistic and narrative language and represents an important step in developing my own work.",
         "awardTitle": "Honourable Mention — Brazilian Embassy Photography Competition",
         "subtitle": "Honourable mention in the Brazilian Embassy’s photography competition in Madrid."
       },
       "es": {
-        "description": "La serie retrata la rutina de una mujer brasileña dispuesta a ir más allá. Lorena, nacida en Río de Janeiro, encuentra en Barcelona la oportunidad de crecer en una nueva carrera profesional. Al atravesar las distintas etapas de su experiencia como mujer inmigrante, se enfrenta a la decisión de cambiar.\n\nUn acto de valentía, silencio y lucha diaria, en el que cambiar se afirma como una decisión.",
-        "awardDetails": "El proyecto fue seleccionado para el concurso de fotografía organizado por la Embajada de Brasil en Madrid, donde recibió una mención honorífica.\n\nEste reconocimiento marca mi primera participación en un concurso de fotografía, durante mi primer año de dedicación a tiempo completo al sector audiovisual. Refuerza mi compromiso con la fotografía como lenguaje artístico y narrativo y supone un paso importante en el desarrollo de mi obra de autor.",
+        "description": "La serie retrata la rutina de una mujer brasileña dispuesta a ir más allá.\n\nLorena, nacida en Río de Janeiro, encuentra en Barcelona la oportunidad de florecer en una nueva carrera profesional. Al atravesar las diversas etapas de la experiencia de una mujer inmigrante, decide afrontar la decisión de cambiar.\n\nUn acto de valentía, silencio y lucha diaria, en el que cambiar deja de ser una elección y se afirma como una decisión.",
+        "awardDetails": "El proyecto fue seleccionado para participar en el concurso de fotografía organizado por la Embajada de Brasil en Madrid, donde recibió una mención honorífica por el trabajo presentado.\n\nEste reconocimiento representa un hito importante en mi trayectoria profesional, especialmente porque marca mi primera participación en una competición de fotografía durante mi primer año de dedicación a tiempo completo al sector audiovisual.\n\nUn logro que refuerza mi compromiso con la fotografía como lenguaje artístico y narrativo, además de representar un paso importante en el desarrollo de mi obra de autor.",
         "awardTitle": "Mención honorífica en el Concurso de Fotografía de la Embajada de Brasil",
         "subtitle": "Mención honorífica en el concurso de fotografía de la Embajada de Brasil en Madrid."
       },
       "ca": {
-        "description": "La sèrie retrata el dia a dia d’una dona brasilera disposada a anar més enllà. La Lorena, nascuda a Rio de Janeiro, troba a Barcelona l’oportunitat de créixer en una nova carrera professional. En passar per les diferents etapes de la seva experiència com a dona immigrant, afronta la decisió de canviar.\n\nUn acte de coratge, silenci i lluita diària, en què canviar esdevé una decisió.",
-        "awardDetails": "El projecte va ser seleccionat per al concurs de fotografia organitzat per l’Ambaixada del Brasil a Madrid, on va rebre una menció honorífica.\n\nAquest reconeixement marca la meva primera participació en un concurs de fotografia, durant el meu primer any de dedicació a temps complet al sector audiovisual. Reforça el meu compromís amb la fotografia com a llenguatge artístic i narratiu i representa un pas important en el desenvolupament de la meva obra d’autora.",
+        "description": "La sèrie retrata la rutina d’una dona brasilera disposada a anar més enllà.\n\nLa Lorena, nascuda a Rio de Janeiro, troba a Barcelona l’oportunitat de florir en una nova carrera professional. En passar per les diverses etapes de l’experiència d’una dona immigrant, decideix afrontar la decisió de canviar.\n\nUn acte de coratge, silenci i lluita diària, en què canviar deixa de ser una tria i s’afirma com una decisió.",
+        "awardDetails": "El projecte va ser seleccionat per participar en el concurs de fotografia organitzat per l’Ambaixada del Brasil a Madrid, on va rebre una menció honorífica pel treball presentat.\n\nAquest reconeixement representa una fita important en la meva trajectòria professional, especialment perquè marca la meva primera participació en una competició de fotografia durant el meu primer any de dedicació a temps complet al sector audiovisual.\n\nUna fita que reforça el meu compromís amb la fotografia com a llenguatge artístic i narratiu i representa un pas important en el desenvolupament de la meva obra d’autora.",
         "awardTitle": "Menció honorífica al Concurs de Fotografia de l’Ambaixada del Brasil",
         "subtitle": "Menció honorífica en el concurs de fotografia de l’Ambaixada del Brasil a Madrid."
       }
@@ -2186,8 +2231,8 @@ export const personalProjects = [
         }
       }
     ],
-    "awardDetails": "O projeto foi selecionado para o concurso de fotografia organizado pela Embaixada do Brasil em Madrid, onde recebeu uma menção honrosa.\n\nO reconhecimento marca minha primeira participação em uma competição de fotografia, no meu primeiro ano de dedicação integral ao setor audiovisual. Reforça meu compromisso com a fotografia como linguagem artística e narrativa e representa um passo importante no desenvolvimento do meu trabalho autoral.",
-    "awardTitle": "Menção honrosa — Concurso de Fotografia da Embaixada do Brasil",
+    "awardDetails": "O projeto foi selecionado para participar do concurso de fotografia organizado pela Embaixada do Brasil em Madrid, onde recebeu uma menção honrosa pelo trabalho apresentado.\n\nEste reconhecimento representa um marco importante na minha trajetória profissional, especialmente por marcar minha primeira participação em uma competição de fotografia durante meu primeiro ano de dedicação integral ao setor audiovisual.\n\nUma conquista que reforça meu compromisso com a fotografia como linguagem artística e narrativa, além de representar um importante passo no desenvolvimento do meu trabalho autoral.",
+    "awardTitle": "Menção honrosa — Concurso Embaixada Brasileira",
     "imageGroups": [
       {
         "titleKey": "projects.editorial.series",
@@ -2218,19 +2263,19 @@ export const personalProjects = [
     "displayOrder": 1,
     "status": "published",
     "releaseAuthorized": true,
-    "description": "Participei de três edições da exposição coletiva Palau Sessions, no histórico Palau Dalmases, em Barcelona. As exposições reuniram artistas de diferentes linguagens e conectaram arte contemporânea, música, performances ao vivo e expressão visual.\n\nTransformado em galeria, o espaço aproximou artistas e público e valorizou a produção artística independente. Foi uma oportunidade de apresentar meu trabalho autoral em um contexto internacional e integrar uma comunidade criativa em Barcelona.",
+    "description": "Participação na exposição coletiva do Palau Sessions, realizada no histórico Palau Dalmases, em Barcelona. O evento reuniu artistas de diferentes linguagens em uma experiência multidisciplinar que conectou arte contemporânea, música, performances ao vivo e expressão visual.\n\nTransformado em uma galeria de arte, o espaço promoveu o encontro entre artistas e público, criando um ambiente de intercâmbio cultural e valorização da produção artística independente.\n\nUma oportunidade de apresentar meu trabalho autoral em um contexto artístico internacional e integrar uma comunidade criativa em Barcelona.",
     "translations": {
       "en": {
-        "description": "I took part in three editions of the Palau Sessions group exhibition at the historic Palau Dalmases in Barcelona. The exhibitions brought together artists from different disciplines and connected contemporary art, music, live performance and visual expression.\n\nThe venue became a gallery, bringing artists and audiences together and supporting independent artistic work. It was an opportunity to present my personal work in an international context and join a creative community in Barcelona.",
-        "subtitle": "Three editions of the contemporary art group exhibition at Palau Dalmases in Barcelona"
+        "description": "Participation in the Palau Sessions group exhibition, held at the historic Palau Dalmases in Barcelona. The event brought together artists from different disciplines in a multidisciplinary experience that connected contemporary art, music, live performances and visual expression.\n\nTransformed into an art gallery, the venue brought artists and the public together, creating a setting for cultural exchange and recognition of independent artistic work.\n\nAn opportunity to present my own work in an international artistic context and become part of a creative community in Barcelona.",
+        "subtitle": "Group exhibition at Palau Dalmases in Barcelona"
       },
       "es": {
-        "description": "Participé en tres ediciones de la exposición colectiva Palau Sessions en el histórico Palau Dalmases, en Barcelona. Las exposiciones reunieron a artistas de distintas disciplinas y conectaron arte contemporáneo, música, actuaciones en directo y expresión visual.\n\nConvertido en galería, el espacio acercó a artistas y público y dio visibilidad a la creación independiente. Fue una oportunidad de presentar mi obra de autor en un contexto internacional e integrarme en una comunidad creativa en Barcelona.",
-        "subtitle": "Tres ediciones de la exposición colectiva de arte contemporáneo en el Palau Dalmases de Barcelona"
+        "description": "Participación en la exposición colectiva de Palau Sessions, celebrada en el histórico Palau Dalmases, en Barcelona. El evento reunió a artistas de distintos lenguajes en una experiencia multidisciplinar que conectó el arte contemporáneo, la música, las actuaciones en directo y la expresión visual.\n\nTransformado en una galería de arte, el espacio propició el encuentro entre artistas y público, creando un entorno de intercambio cultural y de valoración de la producción artística independiente.\n\nUna oportunidad de presentar mi obra de autor en un contexto artístico internacional y de integrarme en una comunidad creativa en Barcelona.",
+        "subtitle": "Exposición colectiva en el Palau Dalmases de Barcelona"
       },
       "ca": {
-        "description": "Vaig participar en tres edicions de l’exposició col·lectiva Palau Sessions a l’històric Palau Dalmases, a Barcelona. Les exposicions van reunir artistes de disciplines diverses i van enllaçar art contemporani, música, actuacions en directe i expressió visual.\n\nConvertit en galeria, l’espai va apropar artistes i públic i va donar visibilitat a la creació independent. Va ser una oportunitat per presentar la meva obra d’autora en un context internacional i formar part d’una comunitat creativa a Barcelona.",
-        "subtitle": "Tres edicions de l’exposició col·lectiva d’art contemporani al Palau Dalmases de Barcelona"
+        "description": "Participació en l’exposició col·lectiva de Palau Sessions, celebrada a l’històric Palau Dalmases, a Barcelona. L’esdeveniment va reunir artistes de llenguatges diferents en una experiència multidisciplinària que va connectar art contemporani, música, actuacions en directe i expressió visual.\n\nTransformat en una galeria d’art, l’espai va propiciar la trobada entre artistes i públic i va crear un entorn d’intercanvi cultural i de valoració de la producció artística independent.\n\nUna oportunitat de presentar la meva obra d’autora en un context artístic internacional i d’integrar-me en una comunitat creativa a Barcelona.",
+        "subtitle": "Exposició col·lectiva al Palau Dalmases de Barcelona"
       }
     },
     "coverImage": {
@@ -2415,7 +2460,7 @@ export const personalProjects = [
         }
       }
     ],
-    "subtitle": "Três edições da exposição coletiva de arte contemporânea no Palau Dalmases, em Barcelona",
+    "subtitle": "Exposição coletiva no Palau Dalmases, em Barcelona",
     "imageGroups": [
       {
         "titleKey": "projects.palau.firstEdition",
@@ -2450,18 +2495,18 @@ export const personalProjects = [
     "displayOrder": 2,
     "status": "published",
     "releaseAuthorized": true,
-    "description": "A MONAD, plataforma artística sediada em Nova York, promove exposições internacionais que conectam artistas de diferentes origens e linguagens visuais.\n\nParticipei de duas edições em Barcelona, com duas obras fotográficas selecionadas para as mostras. A experiência permitiu apresentar meu trabalho autoral em um contexto internacional e ampliar minha presença no circuito independente de arte e fotografia.",
+    "description": "A MONAD, plataforma artística sediada em Nova York, promove exposições internacionais que conectam artistas de diferentes origens e linguagens visuais.\n\nParticipei de duas edições da exposição realizadas em Barcelona, com duas obras fotográficas selecionadas para integrar as mostras. A experiência proporcionou a oportunidade de apresentar meu trabalho autoral em um contexto artístico internacional, ampliando minha presença no circuito independente de arte e fotografia.\n\nUma importante etapa no desenvolvimento e na divulgação do meu trabalho fotográfico.",
     "translations": {
       "en": {
-        "description": "MONAD, an arts platform based in New York, organises international exhibitions that bring together artists from different backgrounds and visual disciplines.\n\nI took part in two editions in Barcelona, with two photographic works selected for the exhibitions. The experience allowed me to present my personal work in an international context and extend my presence in independent art and photography.",
+        "description": "MONAD, an arts platform based in New York, organises international exhibitions that connect artists from different backgrounds and visual disciplines.\n\nI took part in two editions of the exhibition held in Barcelona, with two photographic works selected for the shows. The experience gave me the opportunity to present my own work in an international artistic context, expanding my presence in independent art and photography.\n\nAn important stage in developing and sharing my photographic work.",
         "subtitle": "Two photographs selected for MONAD exhibitions in Barcelona"
       },
       "es": {
-        "description": "MONAD, una plataforma artística con sede en Nueva York, organiza exposiciones internacionales que conectan a artistas de distintos orígenes y lenguajes visuales.\n\nParticipé en dos ediciones en Barcelona, con dos obras fotográficas seleccionadas para las muestras. La experiencia me permitió presentar mi obra de autor en un contexto internacional y ampliar mi presencia en el circuito independiente del arte y la fotografía.",
+        "description": "MONAD, una plataforma artística con sede en Nueva York, promueve exposiciones internacionales que conectan a artistas de distintos orígenes y lenguajes visuales.\n\nParticipé en dos ediciones de la exposición celebradas en Barcelona, con dos obras fotográficas seleccionadas para formar parte de las muestras. La experiencia me dio la oportunidad de presentar mi obra de autor en un contexto artístico internacional y amplió mi presencia en el circuito independiente del arte y la fotografía.\n\nUna etapa importante en el desarrollo y la difusión de mi trabajo fotográfico.",
         "subtitle": "Dos obras fotográficas seleccionadas para exposiciones de MONAD en Barcelona"
       },
       "ca": {
-        "description": "MONAD, una plataforma artística amb seu a Nova York, organitza exposicions internacionals que connecten artistes de diferents procedències i llenguatges visuals.\n\nVaig participar en dues edicions a Barcelona, amb dues obres fotogràfiques seleccionades per a les mostres. L’experiència em va permetre presentar la meva obra d’autora en un context internacional i ampliar la meva presència en el circuit independent de l’art i la fotografia.",
+        "description": "MONAD, una plataforma artística amb seu a Nova York, promou exposicions internacionals que connecten artistes de diferents procedències i llenguatges visuals.\n\nVaig participar en dues edicions de l’exposició celebrades a Barcelona, amb dues obres fotogràfiques seleccionades per formar part de les mostres. L’experiència em va donar l’oportunitat de presentar la meva obra d’autora en un context artístic internacional i va ampliar la meva presència en el circuit independent de l’art i la fotografia.\n\nUna etapa important en el desenvolupament i la difusió del meu treball fotogràfic.",
         "subtitle": "Dues obres fotogràfiques seleccionades per a exposicions de MONAD a Barcelona"
       }
     },

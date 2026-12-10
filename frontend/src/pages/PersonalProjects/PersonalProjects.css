@@ -15,9 +15,11 @@
 .projects-page.project-detail { padding-top: 116px; }
 .project-detail > img { width: min(100%, calc(100svh * var(--cover-ratio))); height: auto; margin-inline: auto; }
 .project-statement { max-width: 640px; margin: clamp(32px, 6vw, 80px) auto; font-size: 16px; white-space: pre-line; }
+.project-detail:is([data-project="selin"], [data-project="vrse"]) .project-statement { text-align: center; }
 .project-statement p + p, .project-statement section { margin-top: 24px; }
 .project-statement h2 { font: 400 28px var(--font-display); margin-bottom: 16px; }
 .project-external-links { display: flex; flex-wrap: wrap; column-gap: 24px; }
+.project-detail:is([data-project="selin"], [data-project="vrse"]) .project-external-links { justify-content: center; }
 .project-gallery button { width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .projects-page :is(a, button):focus-visible { outline: 2px solid var(--charcoal); outline-offset: 5px; }
 .project-lightbox { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 64px 20px 84px; background: #181716; color: var(--fog); }
@@ -130,3 +132,41 @@
 }
 .project-editorial-section > h2 { scroll-margin-top: 104px; }
 .project-preview { scroll-margin-top: 104px; }
+
+.photo-vogue-feature { max-width: 1320px; margin-inline: auto; }
+.photo-vogue-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  gap: clamp(30px, 6vw, 100px);
+  align-items: start;
+}
+.photo-vogue-feature figure { min-width: 0; margin: 0; }
+.photo-vogue-spread > figure:nth-child(2) { margin-top: clamp(24px, 5vw, 76px); }
+.photo-vogue-image-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.photo-vogue-feature img { display: block; width: 100%; height: auto; }
+.photo-vogue-spread figcaption .project-link { margin-top: 6px; }
+.photo-vogue-context {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: center;
+  margin-top: clamp(38px, 7vw, 96px);
+  padding-block: clamp(24px, 5vw, 60px);
+  border-block: 1px solid #d6cfc5;
+}
+.photo-vogue-context figcaption { margin-top: 12px; color: #625c55; font-size: 13px; }
+.photo-vogue-profile-link { margin-top: 0; font: 400 clamp(24px, 3vw, 38px)/1.12 var(--font-display); padding-block: 12px; }
+.photo-vogue-archive { margin-top: 16px; }
+.photo-vogue-archive summary { cursor: pointer; padding-block: 12px; font-size: 13px; }
+.photo-vogue-archive figure { max-width: 280px; margin-top: 12px; }
+@media (max-width: 768px) {
+  .photo-vogue-spread, .photo-vogue-context { grid-template-columns: minmax(0, 1fr); }
+  .photo-vogue-spread > figure:nth-child(2) { margin-top: 0; }
+}
